@@ -20,7 +20,6 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/communication")
-@CrossOrigin(origins = "http://localhost:5173", allowCredentials = "true")
 public class CommunicationController {
 
     @Autowired

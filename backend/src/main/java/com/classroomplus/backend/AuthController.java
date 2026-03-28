@@ -54,7 +54,6 @@ import com.classroomplus.backend.GoogleApiService;
 
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = "http://localhost:5173", allowCredentials = "true")
 public class AuthController {
 	
 	@Autowired
@@ -107,6 +106,9 @@ public class AuthController {
 
     @Value("${google.redirect.uri}")
     private String REDIRECT_URI;
+
+    @Value("${app.frontend.url}")
+    private String frontEndUrl;
 
     /**
      * Helper method to build or get the GoogleAuthorizationCodeFlow object.
@@ -203,14 +205,13 @@ public class AuthController {
             }
 
             // Redirect to the frontend auth page for token exchange.
-            // The frontend will automatically route the user to dashboard or username setup
-            // depending on whether they have a saved username or not.
-            return new RedirectView("http://localhost:5173/auth?google_auth=success&token=" + token + "&email=" + email);
+            // Using relative path to ensure it works on both localhost and Render
+            return new RedirectView("/auth?google_auth=success&token=" + token + "&email=" + email);
 
         } catch (Exception e) {
             e.printStackTrace();
-            // FIX for the 404: Redirect to frontend error page instead of backend /login-error
-            return new RedirectView("http://localhost:5173/login?error=auth_failed");
+            // FIX: Redirect to frontend error page using relative path
+            return new RedirectView("/login?error=auth_failed");
         }
     }
 

@@ -12,7 +12,6 @@ import java.util.ArrayList;
 
 @RestController
 @RequestMapping("/api/ai")
-@CrossOrigin(origins = "http://localhost:5173", allowCredentials = "true")
 public class AiController {
 
     @Autowired
