@@ -133,8 +133,8 @@ All colors MUST be HSL.
   }
 
 
-  /* --- MODE: DARK --- */
-  [data-mode='dark'] {
+  /* --- MODE: DARK (Default) --- */
+  :root, [data-mode='dark'] {
     --foreground: 240 20% 92%;
     --card-foreground: 240 20% 92%;
     --popover-foreground: 240 20% 92%;
@@ -146,8 +146,8 @@ All colors MUST be HSL.
     --input: 240 25% 24%;
   }
 
-  /* INDIGO NIGHT (Dark) */
-  [data-mode='dark'][data-palette='indigo'] {
+  /* INDIGO NIGHT (Default Dark Palette) */
+  :root, [data-mode='dark'][data-palette='indigo'] {
     --background: 230 45% 10%;
     --card: 230 40% 14%;
     --popover: 230 40% 14%;

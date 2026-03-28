@@ -151,7 +151,8 @@ useEffect(() => {
   return (
     <div style={{
       minHeight: "100vh",
-      background: "hsl(var(--background))",
+      background: "#0A0A0B", // Explicit fallback to ensure dark theme on load
+      color: "white",
       display: "flex",
       alignItems: "center",
       justifyContent: "center",

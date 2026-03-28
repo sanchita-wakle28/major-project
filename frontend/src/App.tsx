@@ -4,6 +4,7 @@ import { AppProvider } from "./context/AppContext";
 import AppContent from "./components/classroom/AppContent";
 import Auth from "./pages/Auth";
 import { Toaster } from "./components/ui/sonner";
+import { useEffect } from "react";
 
 // These components MUST be rendered inside AuthProvider
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
@@ -61,6 +62,19 @@ function AppRoutes() {
 }
 
 function App() {
+  // Global theme initialization - ensures even the login page is dark/styled correctly
+  useEffect(() => {
+    const mode = localStorage.getItem("theme-mode") || "dark";
+    const palette = localStorage.getItem("theme-palette") || "indigo";
+    document.documentElement.setAttribute("data-mode", mode);
+    document.documentElement.setAttribute("data-palette", palette);
+    
+    // Ensure "dark" is explicitly set in localStorage for first-time users
+    if (!localStorage.getItem("theme-mode")) {
+      localStorage.setItem("theme-mode", "dark");
+    }
+  }, []);
+
   return (
     <BrowserRouter>
       <AuthProvider>

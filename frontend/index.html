@@ -7,6 +7,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Classroom+</title>
   <meta name="description" content="React Vite Application" />
+  <script>
+    // Immediate theme enforcement to prevent light flash
+    (function() {
+      const mode = localStorage.getItem('theme-mode') || 'dark';
+      const palette = localStorage.getItem('theme-palette') || 'indigo';
+      document.documentElement.setAttribute('data-mode', mode);
+      document.documentElement.setAttribute('data-palette', palette);
+    })();
+  </script>
 </head>
 
 <body>
