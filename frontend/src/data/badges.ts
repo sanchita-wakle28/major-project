@@ -221,6 +221,8 @@ export const XP_PENALTIES = {
   
   // Inactivity & login penalties
   MISSED_DAILY_LOGIN: 5,
+  INACTIVITY_3_DAYS: 10,
+  INACTIVITY_7_DAYS: 25,
   LOW_COMPLETION_RATE: 15
 };
 

@@ -7,8 +7,12 @@ import { Toaster } from "./components/ui/sonner";
 
 // These components MUST be rendered inside AuthProvider
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isLoading } = useAuth();
   
+  if (isLoading) {
+    return null; // Or a loading spinner
+  }
+
   if (!isAuthenticated) {
     return <Navigate to="/auth" replace />;
   }
@@ -17,8 +21,12 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 };
 
 const AuthRoute = ({ children }: { children: React.ReactNode }) => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isLoading } = useAuth();
   
+  if (isLoading) {
+    return null;
+  }
+
   if (isAuthenticated) {
     return <Navigate to="/" replace />;
   }

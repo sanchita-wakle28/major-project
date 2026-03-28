@@ -12,6 +12,7 @@ interface AuthContextType {
   realUser: User | null;
   token: string | null;
   isDemoMode: boolean;
+  isLoading: boolean;
   login: (user: User, token: string) => void;
   logout: () => void;
   updateCurrentUser: (updates: Partial<User>) => void;
@@ -40,6 +41,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const [token, setToken] = useState<string | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isDemoMode, setIsDemoMode] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   // Check for existing session on mount
   useEffect(() => {
@@ -58,6 +60,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       updateSessionUser(user);
       syncUserToStore(user);
     }
+    setIsLoading(false);
   }, []);
 
   // Migrate old user data to ensure proper structure
@@ -385,6 +388,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       realUser,
       token,
       isDemoMode,
+      isLoading,
       login,
       logout,
       updateCurrentUser,

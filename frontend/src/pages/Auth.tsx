@@ -13,7 +13,14 @@ const Auth = () => {
   const [step, setStep] = useState<"choose" | "callback">("choose");
 
   const navigate = useNavigate();
-  const { login, users } = useAuth() as any;
+  const { login, users, isAuthenticated, isLoading } = useAuth() as any;
+
+  // 0. Redirect if already authenticated to prevent login screen flashing
+  useEffect(() => {
+    if (isAuthenticated && !isLoading) {
+      navigate("/dashboard");
+    }
+  }, [isAuthenticated, isLoading, navigate]);
 
   // Check if we just returned from Google OAuth
   useEffect(() => {

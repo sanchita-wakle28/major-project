@@ -84,7 +84,13 @@ interface AppProviderProps {
 
 export const AppProvider = ({ children }: AppProviderProps) => {
   const { currentUser: authUser, updateCurrentUser } = useAuth();
-  const [theme, setTheme] = useState(() => (localStorage.getItem("theme-mode") as any) || "dark");
+  const [theme, setTheme] = useState(() => {
+    const saved = localStorage.getItem("theme-mode");
+    if (saved) return saved;
+    // Default to dark mode for a premium feel
+    localStorage.setItem("theme-mode", "dark");
+    return "dark";
+  });
   const [palette, setPalette] = useState(() => localStorage.getItem("theme-palette") || "indigo");
 
   useEffect(() => {
