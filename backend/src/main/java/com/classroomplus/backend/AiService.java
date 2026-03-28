@@ -27,10 +27,10 @@ import java.nio.charset.StandardCharsets;
 @Service
 public class AiService {
 
-    @Value("${gemini.api.key}")
+    @Value("${gemini.api.key:AIzaSyBWSAr_M2NBgaF04VScnnIrLrKzi-GY64A}")
     private String geminiApiKey;
 
-    @Value("${gemini.api.url}")
+    @Value("${gemini.api.url:https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent}")
     private String geminiApiUrl;
 
     public String generateQuizFromFile(MultipartFile file) throws Exception {
