@@ -22,6 +22,23 @@ const Auth = () => {
     }
   }, [isAuthenticated, isLoading, navigate]);
 
+  // Handle specific authentication errors from the backend
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const error = params.get("error");
+    const message = params.get("message");
+
+    if (error === "auth_failed") {
+      const displayMsg = message ? decodeURIComponent(message) : "Authentication failed.";
+      toast.error(`Login Error: ${displayMsg}`, {
+        description: "Please check your Google connection and try again.",
+        duration: 8000
+      });
+      // Clear URL to prevent repeated toasts
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+  }, []);
+
   // Check if we just returned from Google OAuth
   useEffect(() => {
     // No manual body background needed, handled by index.css theme

@@ -6,6 +6,8 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -209,9 +211,16 @@ public class AuthController {
             return new RedirectView("/auth?google_auth=success&token=" + token + "&email=" + email);
 
         } catch (Exception e) {
+            System.err.println("CRITICAL: OAuth Callback Failed!");
             e.printStackTrace();
-            // FIX: Redirect to frontend error page using relative path
-            return new RedirectView("/login?error=auth_failed");
+            String errorMessage = e.getMessage() != null ? e.getMessage() : "Unknown Error";
+            try {
+                // Encode the error message to safely pass it in the URL
+                String encodedMsg = URLEncoder.encode(errorMessage, StandardCharsets.UTF_8.toString());
+                return new RedirectView("/auth?error=auth_failed&message=" + encodedMsg);
+            } catch (Exception encodeEx) {
+                return new RedirectView("/auth?error=auth_failed");
+            }
         }
     }
 
