@@ -1,0 +1,261 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+All colors MUST be HSL.
+*/
+
+@layer base {
+  :root {
+    --radius: 0.75rem;
+  }
+
+  /* --- MODE: LIGHT --- */
+  [data-mode='light'] {
+    --foreground: 240 60% 12%;
+    --card-foreground: 240 60% 12%;
+    --popover-foreground: 240 60% 12%;
+    --muted: 240 20% 92%;
+    --muted-foreground: 240 20% 40%;
+    --destructive: 0 85% 60%;
+    --destructive-foreground: 240 100% 98%;
+    --border: 240 20% 88%;
+    --input: 240 20% 88%;
+  }
+
+  /* INDIGO NIGHT (Light) */
+  [data-mode='light'][data-palette='indigo'] {
+    --background: 230 60% 96%;
+    --card: 230 60% 98%;
+    --popover: 230 60% 98%;
+    --primary: 230 95% 55%;
+    --primary-foreground: 230 100% 98%;
+    --secondary: 275 85% 65%;
+    --secondary-foreground: 275 100% 98%;
+    --accent: 330 85% 65%;
+    --accent-foreground: 240 100% 98%;
+    --ring: 230 95% 55%;
+    --sidebar-background: 230 50% 98%;
+    --sidebar-foreground: 230 40% 25%;
+    --sidebar-primary: 230 95% 55%;
+    --sidebar-border: 230 30% 90%;
+  }
+
+  /* EMERALD DREAM (Light) */
+  [data-mode='light'][data-palette='emerald'] {
+    --background: 145 50% 95%;
+    --card: 145 50% 97%;
+    --popover: 145 50% 97%;
+    --primary: 155 85% 35%;
+    --primary-foreground: 155 100% 98%;
+    --secondary: 75 95% 45%;
+    --secondary-foreground: 75 100% 5%;
+    --accent: 45 100% 48%;
+    --accent-foreground: 45 100% 98%;
+    --ring: 155 85% 35%;
+    --sidebar-background: 145 40% 96%;
+    --sidebar-foreground: 155 60% 20%;
+    --sidebar-primary: 155 85% 35%;
+    --sidebar-border: 145 30% 90%;
+  }
+
+  /* ROSE QUARTZ (Reddish Light) */
+  [data-mode='light'][data-palette='rose'] {
+    --background: 355 60% 96%;
+    --card: 355 60% 98%;
+    --popover: 355 60% 98%;
+    --primary: 355 95% 55%;
+    --primary-foreground: 355 100% 98%;
+    --secondary: 330 90% 65%;
+    --secondary-foreground: 330 100% 98%;
+    --accent: 25 100% 52%;
+    --accent-foreground: 25 100% 98%;
+    --ring: 355 95% 55%;
+    --sidebar-background: 355 40% 97%;
+    --sidebar-foreground: 355 60% 25%;
+    --sidebar-primary: 355 95% 55%;
+    --sidebar-border: 355 30% 90%;
+  }
+
+  /* SUNSET GLOW (Light) */
+  [data-mode='light'][data-palette='sunset'] {
+    --background: 25 60% 95%;
+    --card: 25 60% 97%;
+    --popover: 25 60% 97%;
+    --primary: 25 100% 50%;
+    --primary-foreground: 25 100% 98%;
+    --secondary: 55 100% 50%;
+    --secondary-foreground: 55 100% 10%;
+    --accent: 350 100% 52%;
+    --accent-foreground: 350 100% 98%;
+    --ring: 25 100% 50%;
+    --sidebar-background: 25 50% 96%;
+    --sidebar-foreground: 25 60% 25%;
+    --sidebar-primary: 25 100% 50%;
+    --sidebar-border: 25 30% 90%;
+  }
+
+  /* MIDNIGHT NEON (Light) */
+  [data-mode='light'][data-palette='neon'] {
+    --background: 285 40% 96%;
+    --card: 285 40% 98%;
+    --popover: 285 40% 98%;
+    --primary: 285 95% 65%;
+    --primary-foreground: 285 100% 98%;
+    --secondary: 195 95% 50%;
+    --secondary-foreground: 195 100% 10%;
+    --accent: 330 100% 58%;
+    --accent-foreground: 330 100% 98%;
+    --ring: 285 95% 65%;
+    --sidebar-background: 285 30% 97%;
+    --sidebar-foreground: 285 60% 25%;
+    --sidebar-primary: 285 95% 65%;
+    --sidebar-border: 285 20% 90%;
+  }
+
+  /* OCEAN BREEZE (OG Light) */
+  [data-mode='light'][data-palette='ocean'] {
+    --background: 195 60% 95%;
+    --card: 195 60% 97%;
+    --popover: 195 60% 97%;
+    --primary: 215 100% 50%;
+    --primary-foreground: 215 100% 98%;
+    --secondary: 165 100% 40%;
+    --secondary-foreground: 165 100% 98%;
+    --accent: 280 100% 58%;
+    --accent-foreground: 280 100% 98%;
+    --ring: 215 100% 50%;
+    --sidebar-background: 195 50% 96%;
+    --sidebar-foreground: 215 60% 25%;
+    --sidebar-primary: 215 100% 50%;
+    --sidebar-border: 195 30% 90%;
+  }
+
+
+  /* --- MODE: DARK --- */
+  [data-mode='dark'] {
+    --foreground: 240 20% 92%;
+    --card-foreground: 240 20% 92%;
+    --popover-foreground: 240 20% 92%;
+    --muted: 240 30% 18%;
+    --muted-foreground: 240 15% 75%;
+    --destructive: 0 85% 60%;
+    --destructive-foreground: 240 20% 92%;
+    --border: 240 25% 24%;
+    --input: 240 25% 24%;
+  }
+
+  /* INDIGO NIGHT (Dark) */
+  [data-mode='dark'][data-palette='indigo'] {
+    --background: 230 45% 10%;
+    --card: 230 40% 14%;
+    --popover: 230 40% 14%;
+    --primary: 230 95% 70%;
+    --primary-foreground: 230 45% 100%;
+    --secondary: 275 95% 65%;
+    --secondary-foreground: 230 45% 100%;
+    --accent: 320 95% 50%;
+    --ring: 230 95% 70%;
+    --sidebar-background: 230 45% 12%;
+    --sidebar-foreground: 230 20% 85%;
+    --sidebar-primary: 230 95% 70%;
+    --sidebar-border: 230 30% 20%;
+  }
+
+  /* EMERALD DREAM (Dark) */
+  [data-mode='dark'][data-palette='emerald'] {
+    --background: 145 45% 10%;
+    --card: 145 40% 14%;
+    --popover: 145 40% 14%;
+    --primary: 155 85% 50%;
+    --primary-foreground: 155 100% 5%;
+    --secondary: 75 95% 60%;
+    --secondary-foreground: 155 100% 5%;
+    --accent: 45 95% 65%;
+    --ring: 155 85% 50%;
+    --sidebar-background: 145 45% 12%;
+    --sidebar-foreground: 145 20% 85%;
+    --sidebar-primary: 155 85% 50%;
+    --sidebar-border: 145 30% 20%;
+  }
+
+  /* ROSE QUARTZ (Reddish Dark) */
+  [data-mode='dark'][data-palette='rose'] {
+    --background: 355 45% 10%;
+    --card: 355 40% 14%;
+    --popover: 355 40% 14%;
+    --primary: 355 95% 65%;
+    --primary-foreground: 355 100% 98%;
+    --secondary: 330 95% 70%;
+    --secondary-foreground: 355 100% 98%;
+    --accent: 25 90% 70%;
+    --ring: 355 95% 65%;
+    --sidebar-background: 355 45% 12%;
+    --sidebar-foreground: 355 20% 85%;
+    --sidebar-primary: 355 95% 65%;
+    --sidebar-border: 355 30% 20%;
+  }
+
+  /* SUNSET GLOW (Dark) */
+  [data-mode='dark'][data-palette='sunset'] {
+    --background: 25 45% 10%;
+    --card: 25 40% 14%;
+    --popover: 25 40% 14%;
+    --primary: 25 100% 60%;
+    --primary-foreground: 25 100% 5%;
+    --secondary: 55 100% 55%;
+    --secondary-foreground: 25 100% 5%;
+    --accent: 350 90% 65%;
+    --ring: 25 100% 60%;
+    --sidebar-background: 25 45% 12%;
+    --sidebar-foreground: 25 20% 85%;
+    --sidebar-primary: 25 100% 60%;
+    --sidebar-border: 25 30% 20%;
+  }
+
+  /* MIDNIGHT NEON (Dark) */
+  [data-mode='dark'][data-palette='neon'] {
+    --background: 285 45% 10%;
+    --card: 285 40% 14%;
+    --popover: 285 40% 14%;
+    --primary: 285 95% 70%;
+    --primary-foreground: 285 45% 5%;
+    --secondary: 195 100% 60%;
+    --secondary-foreground: 285 45% 5%;
+    --accent: 330 90% 70%;
+    --ring: 285 95% 70%;
+    --sidebar-background: 285 45% 12%;
+    --sidebar-foreground: 285 20% 85%;
+    --sidebar-primary: 285 95% 70%;
+    --sidebar-border: 285 30% 20%;
+  }
+
+  /* OCEAN BREEZE (OG Dark) */
+  [data-mode='dark'][data-palette='ocean'] {
+    --background: 195 45% 10%;
+    --card: 195 40% 14%;
+    --popover: 195 40% 14%;
+    --primary: 215 100% 60%;
+    --primary-foreground: 215 100% 98%;
+    --secondary: 165 100% 55%;
+    --secondary-foreground: 215 100% 98%;
+    --accent: 280 85% 65%;
+    --ring: 215 100% 60%;
+    --sidebar-background: 195 45% 12%;
+    --sidebar-foreground: 195 20% 85%;
+    --sidebar-primary: 215 100% 60%;
+    --sidebar-border: 195 30% 20%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    zoom: 0.85;
+  }
+}
