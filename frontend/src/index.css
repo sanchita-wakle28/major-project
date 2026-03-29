@@ -9,6 +9,7 @@ All colors MUST be HSL.
 @layer base {
   :root {
     --radius: 0.75rem;
+    /* Theme System v3.2 */
   }
 
   /* --- MODE: LIGHT --- */
