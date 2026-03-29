@@ -116,7 +116,7 @@ export interface UserAccount {
 export const loginUser = async (email: string, password: string): Promise<AuthResponse> => {
   if (USE_DATABASE) {
     try {
-      const res = await fetch(`${DB_API_URL}/login`, {
+      const res = await fetch(`${DB_API_URL}/users/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
@@ -176,8 +176,9 @@ export const registerUser = async (
         weeklyData: [{ week: "W1", hours: 0 }, { week: "W2", hours: 0 }, { week: "W3", hours: 0 }, { week: "W4", hours: 0 }],
         streakCalendar: [{ date: new Date().toISOString().split('T')[0], loggedIn: true, studyCompleted: false }],
         penaltyHistory: [],
+        lastLoginDate: new Date().toISOString()
       });
-      const res = await fetch(`${DB_API_URL}/login`, {
+      const res = await fetch(`${DB_API_URL}/users/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),

@@ -138,12 +138,16 @@ const Header = () => {
 
         <div style={{ display: 'flex', gap: '8px', padding: '10px', background: 'hsl(var(--card) / 0.5)', borderRadius: '20px', border: '1px solid hsl(var(--border) / 0.3)' }}>
           {[
-            { id: 'indigo', color: '#6366f1', name: 'Indigo Night' },
+            { id: 'crimson', color: '#dc2626', name: 'Crimson Tide' },
+            { id: 'sunset', color: '#f59e0b', name: 'Sunset Glow' },
+            { id: 'desert', color: '#d97706', name: 'Desert Sand (Neutral)' },
+            { id: 'forest', color: '#14532d', name: 'Forest Dark' },
             { id: 'emerald', color: '#10b981', name: 'Emerald Dream' },
             { id: 'ocean', color: '#007BFF', name: 'Ocean Breeze (OG)' },
-            { id: 'rose', color: '#f43f5e', name: 'Rose Quartz' },
-            { id: 'sunset', color: '#f59e0b', name: 'Sunset Glow' },
+            { id: 'navy', color: '#1e3a8a', name: 'Navy Blue' },
+            { id: 'indigo', color: '#6366f1', name: 'Indigo Night' },
             { id: 'neon', color: '#a855f7', name: 'Midnight Neon' },
+            { id: 'sakura', color: '#f472b6', name: 'Sakura Petal' },
           ].map(p => (
             <button
               key={p.id}

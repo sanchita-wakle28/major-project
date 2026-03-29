@@ -43,6 +43,7 @@ public class User {
     private int consecutiveEarlyBirdDays = 0;
 
     private LocalDateTime createdAt = LocalDateTime.now();
+    private String lastLoginDate;
 
     public User() {}
 
@@ -120,4 +121,7 @@ public class User {
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+
+    public String getLastLoginDate() { return lastLoginDate; }
+    public void setLastLoginDate(String lastLoginDate) { this.lastLoginDate = lastLoginDate; }
 }

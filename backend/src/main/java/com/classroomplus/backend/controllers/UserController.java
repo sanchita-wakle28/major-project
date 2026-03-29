@@ -84,6 +84,7 @@ public class UserController {
             if(updates.getWeeklyData() != null) existing.setWeeklyData(updates.getWeeklyData());
             if(updates.getStreakCalendar() != null) existing.setStreakCalendar(updates.getStreakCalendar());
             if(updates.getPenaltyHistory() != null) existing.setPenaltyHistory(updates.getPenaltyHistory());
+            if(updates.getLastLoginDate() != null) existing.setLastLoginDate(updates.getLastLoginDate());
             
             userRepository.save(existing);
             return ResponseEntity.ok(existing);

@@ -126,7 +126,6 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const login = (user: User, authToken: string) => {
     // Apply migration to ensure proper data structure
     let migratedUser = migrateUserData({ ...user });
-    migratedUser.lastLoginDate = new Date().toISOString();
     
     setCurrentUser(migratedUser);
     setRealUser(migratedUser);
