@@ -43,6 +43,10 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const [isDemoMode, setIsDemoMode] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
+  useEffect(() => {
+    console.log("🚀 Classroom+ XP System v2.1 Activated");
+  }, []);
+
   // Check for existing session on mount
   useEffect(() => {
     const { user: storedUser, token: storedToken } = getSession();
@@ -151,7 +155,8 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       const todayStr = toLocalISODate(new Date());
       const lastLogin = currentUser.lastLoginDate ? toLocalISODate(new Date(currentUser.lastLoginDate)) : null;
       
-      if (lastLogin !== todayStr) {
+      // If lastLogin is null or not today, check for rewards/penalties
+      if (!lastLogin || lastLogin !== todayStr) {
         // Use setTimeout to ensure state is fully settled before penalty check
         setTimeout(() => {
           checkAndApplyPenalties();

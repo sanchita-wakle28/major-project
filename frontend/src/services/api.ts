@@ -176,7 +176,7 @@ export const registerUser = async (
         weeklyData: [{ week: "W1", hours: 0 }, { week: "W2", hours: 0 }, { week: "W3", hours: 0 }, { week: "W4", hours: 0 }],
         streakCalendar: [{ date: new Date().toISOString().split('T')[0], loggedIn: true, studyCompleted: false }],
         penaltyHistory: [],
-        lastLoginDate: new Date().toISOString()
+        lastLoginDate: null
       });
       const res = await fetch(`${DB_API_URL}/users/register`, {
         method: 'POST',
