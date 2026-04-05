@@ -393,109 +393,47 @@ const Dashboard = () => {
     <div style={{ padding: "0 10px pb-20" }}>
       {bannerStyleTag}
       
-      {/* --- HERO HEADER --- */}
+      {/* --- HERO BANNER (RESTORED) --- */}
       <motion.div 
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         style={{
-          padding: "40px 0 20px 0",
-          marginBottom: "32px"
+          background: "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))",
+          borderRadius: "24px",
+          padding: "40px",
+          marginBottom: "32px",
+          color: "hsl(var(--primary-foreground))",
+          boxShadow: "0 20px 60px hsl(var(--primary) / 0.3)",
+          position: "relative",
+          overflow: "hidden"
         }}
       >
-        <div style={{ marginBottom: "24px" }}>
-          <h2 style={{ fontSize: "14px", fontWeight: "800", color: "hsl(var(--primary))", textTransform: "uppercase", letterSpacing: "2px", margin: "0 0 8px 0" }}>
-            {getTimeBasedGreeting()}, {currentUser?.name || "Student"}
+        <div style={{ position: "relative", zIndex: 1 }}>
+          <h2 style={{ fontSize: "14px", fontWeight: "800", opacity: 0.8, textTransform: "uppercase", letterSpacing: "2px", margin: "0 0 10px 0" }}>
+            {getTimeBasedGreeting()}
           </h2>
-          <h1 style={{ fontSize: "42px", fontWeight: "900", color: textColor, margin: 0, letterSpacing: "-1px" }}>
-            Your Learning Dashboard
+          <h1 style={{ margin: "0 0 15px 0", fontSize: "42px", fontWeight: "900", letterSpacing: "-1px" }}>
+            Welcome back, {currentUser?.name || "Student"}! 🎓
           </h1>
+          <div style={{ display: "flex", gap: "32px" }}>
+             <div style={{ display: "flex", alignItems: "baseline", gap: "8px" }}>
+               <span style={{ fontSize: "32px", fontWeight: "900" }}>{pendingCount}</span>
+               <span style={{ fontSize: "14px", fontWeight: "700", opacity: 0.8 }}>Pending Tasks</span>
+             </div>
+             <div style={{ display: "flex", alignItems: "baseline", gap: "8px" }}>
+               <span style={{ fontSize: "32px", fontWeight: "900" }}>{allTasks.length}</span>
+               <span style={{ fontSize: "14px", fontWeight: "700", opacity: 0.8 }}>Total Lifetime Tasks</span>
+             </div>
+             <div style={{ display: "flex", alignItems: "baseline", gap: "8px" }}>
+               <span style={{ fontSize: "32px", fontWeight: "900" }}>{currentUser?.streaks?.daily || 0}</span>
+               <span style={{ fontSize: "14px", fontWeight: "700", opacity: 0.8 }}>Day Streak 🔥</span>
+             </div>
+          </div>
         </div>
-
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "20px" }}>
-          {/* XP & LEVEL CARD */}
-          <div style={{ 
-            background: "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary) / 0.8))", 
-            borderRadius: "24px", 
-            padding: "24px", 
-            color: "white",
-            boxShadow: "0 15px 35px hsl(var(--primary) / 0.2)",
-            position: "relative",
-            overflow: "hidden"
-          }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
-              <div>
-                <p style={{ fontSize: "12px", fontWeight: "700", opacity: 0.8, textTransform: "uppercase" }}>Current Standing</p>
-                <p style={{ fontSize: "28px", fontWeight: "900" }}>Level {currentUser?.level || 1}</p>
-              </div>
-              <div style={{ background: "rgba(255,255,255,0.2)", padding: "10px", borderRadius: "14px" }}>
-                <Award size={28} />
-              </div>
-            </div>
-            <div style={{ marginBottom: "8px", display: "flex", justifyContent: "space-between", fontSize: "13px", fontWeight: "600" }}>
-              <span>XP Progress</span>
-              <span>{levelXPProgress}%</span>
-            </div>
-            <div style={{ height: "10px", background: "rgba(255,255,255,0.2)", borderRadius: "5px", overflow: "hidden" }}>
-              <motion.div 
-                initial={{ width: 0 }}
-                animate={{ width: `${levelXPProgress}%` }}
-                transition={{ duration: 1, ease: "easeOut" }}
-                style={{ height: "100%", background: "white" }} 
-              />
-            </div>
-            <p style={{ marginTop: "12px", fontSize: "13px", opacity: 0.9 }}>Total XP: <span style={{ fontWeight: 800 }}>{currentUser?.xp || 0}</span></p>
-          </div>
-
-          {/* STREAK CARD */}
-          <div style={{ 
-            background: "linear-gradient(135deg, #FF6B6B, #EE5253)", 
-            borderRadius: "24px", 
-            padding: "24px", 
-            color: "white",
-            boxShadow: "0 15px 35px rgba(255, 107, 107, 0.2)",
-            position: "relative",
-            overflow: "hidden"
-          }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
-              <div>
-                <p style={{ fontSize: "12px", fontWeight: "700", opacity: 0.8, textTransform: "uppercase" }}>Daily Consistency</p>
-                <p style={{ fontSize: "28px", fontWeight: "900" }}>{currentUser?.streaks?.daily || 0} Days</p>
-              </div>
-              <div style={{ background: "rgba(255,255,255,0.2)", padding: "10px", borderRadius: "14px" }}>
-                <Zap size={28} />
-              </div>
-            </div>
-            <p style={{ fontSize: "14px", fontWeight: "600" }}>Keep the streak alive! You're doing great.</p>
-            <div style={{ position: "absolute", bottom: "-10px", right: "-10px", opacity: 0.1 }}>
-              <TrendingUp size={100} />
-            </div>
-          </div>
-
-          {/* TASKS CARD */}
-          <div style={{ 
-            background: "linear-gradient(135deg, hsl(var(--secondary)), hsl(var(--secondary) / 0.8))", 
-            borderRadius: "24px", 
-            padding: "24px", 
-            color: "white",
-            boxShadow: "0 15px 35px hsl(var(--secondary) / 0.2)"
-          }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
-              <div>
-                <p style={{ fontSize: "12px", fontWeight: "700", opacity: 0.8, textTransform: "uppercase" }}>Tasks Productivity</p>
-                <p style={{ fontSize: "28px", fontWeight: "900" }}>{allTasks.filter((t: any) => t.completed).length}</p>
-              </div>
-              <div style={{ background: "rgba(255,255,255,0.2)", padding: "10px", borderRadius: "14px" }}>
-                <CheckCircle2 size={28} />
-              </div>
-            </div>
-            <p style={{ fontSize: "14px", fontWeight: "600" }}>{pendingCount} tasks remaining today.</p>
-            <div style={{ display: "flex", gap: "6px", marginTop: "12px" }}>
-              {Array.from({ length: Math.min(pendingCount, 5) }).map((_, i) => (
-                <div key={i} style={{ width: "24px", height: "6px", borderRadius: "3px", background: "white" }} />
-              ))}
-              {pendingCount > 5 && <span style={{ fontSize: "10px", fontWeight: "800" }}>+{pendingCount - 5}</span>}
-            </div>
-          </div>
+        
+        {/* Background Decorative Elem */}
+        <div style={{ position: "absolute", right: "-20px", bottom: "-20px", opacity: 0.1 }}>
+           <Award size={200} />
         </div>
       </motion.div>
 
