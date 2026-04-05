@@ -33,9 +33,9 @@ All colors MUST be HSL.
     --primary: 230 95% 55%;
     --primary-foreground: 230 100% 98%;
     --secondary: 275 85% 65%;
-    --secondary-foreground: 275 100% 98%;
+    --secondary-foreground: 275 100% 20%; /* Darkened */
     --accent: 330 85% 65%;
-    --accent-foreground: 240 100% 98%;
+    --accent-foreground: 330 100% 98%;
     --ring: 230 95% 55%;
     --sidebar-background: 230 50% 98%;
     --sidebar-foreground: 230 40% 25%;
@@ -87,9 +87,7 @@ All colors MUST be HSL.
     --primary: 25 100% 50%;
     --primary-foreground: 25 100% 98%;
     --secondary: 55 100% 50%;
-    --secondary-foreground: 55 100% 10%;
-    --accent: 350 100% 52%;
-    --accent-foreground: 350 100% 98%;
+    --secondary-foreground: 55 100% 20%; /* Darkened */
     --ring: 25 100% 50%;
     --sidebar-background: 25 50% 96%;
     --sidebar-foreground: 25 60% 25%;
@@ -105,9 +103,7 @@ All colors MUST be HSL.
     --primary: 285 95% 65%;
     --primary-foreground: 285 100% 98%;
     --secondary: 195 95% 50%;
-    --secondary-foreground: 195 100% 10%;
-    --accent: 330 100% 58%;
-    --accent-foreground: 330 100% 98%;
+    --secondary-foreground: 195 100% 15%; /* Darkened */
     --ring: 285 95% 65%;
     --sidebar-background: 285 30% 97%;
     --sidebar-foreground: 285 60% 25%;
@@ -115,22 +111,20 @@ All colors MUST be HSL.
     --sidebar-border: 285 20% 90%;
   }
 
-  /* OCEAN BREEZE (OG Light) */
+  /* OCEAN BREEZE (Light) */
   [data-mode='light'][data-palette='ocean'] {
-    --background: 195 60% 95%;
-    --card: 195 60% 97%;
-    --popover: 195 60% 97%;
-    --primary: 215 100% 50%;
-    --primary-foreground: 215 100% 98%;
-    --secondary: 165 100% 40%;
-    --secondary-foreground: 165 100% 98%;
-    --accent: 280 100% 58%;
-    --accent-foreground: 280 100% 98%;
-    --ring: 215 100% 50%;
-    --sidebar-background: 195 50% 96%;
-    --sidebar-foreground: 215 60% 25%;
-    --sidebar-primary: 215 100% 50%;
-    --sidebar-border: 195 30% 90%;
+    --background: 210 50% 96%;
+    --card: 210 50% 98%;
+    --popover: 210 50% 98%;
+    --primary: 221 83% 53%;
+    --primary-foreground: 210 100% 98%;
+    --secondary: 199 89% 48%;
+    --secondary-foreground: 199 100% 15%; /* Darkened */
+    --ring: 221 83% 53%;
+    --sidebar-background: 210 40% 97%;
+    --sidebar-foreground: 221 83% 20%;
+    --sidebar-primary: 221 83% 53%;
+    --sidebar-border: 221 30% 90%;
   }
 
   /* CRIMSON TIDE (Light) */
@@ -141,9 +135,7 @@ All colors MUST be HSL.
     --primary: 0 85% 55%;
     --primary-foreground: 0 100% 98%;
     --secondary: 20 90% 60%;
-    --secondary-foreground: 20 100% 98%;
-    --accent: 45 100% 50%;
-    --accent-foreground: 240 100% 98%;
+    --secondary-foreground: 20 100% 15%; /* Darkened */
     --ring: 0 85% 55%;
     --sidebar-background: 0 50% 97%;
     --sidebar-foreground: 0 60% 25%;
@@ -159,9 +151,7 @@ All colors MUST be HSL.
     --primary: 140 75% 30%;
     --primary-foreground: 140 100% 98%;
     --secondary: 35 60% 45%;
-    --secondary-foreground: 35 100% 98%;
-    --accent: 120 70% 40%;
-    --accent-foreground: 240 100% 98%;
+    --secondary-foreground: 35 100% 20%; /* Darkened */
     --ring: 140 75% 30%;
     --sidebar-background: 140 30% 96%;
     --sidebar-foreground: 140 60% 20%;
@@ -169,7 +159,7 @@ All colors MUST be HSL.
     --sidebar-border: 140 20% 90%;
   }
 
-  /* NAVY BLUE (Light) */
+  /* DEEP ATLANTIC (Light) */
   [data-mode='light'][data-palette='navy'] {
     --background: 220 50% 96%;
     --card: 220 50% 98%;
@@ -177,9 +167,7 @@ All colors MUST be HSL.
     --primary: 220 85% 45%;
     --primary-foreground: 220 100% 98%;
     --secondary: 240 85% 40%;
-    --secondary-foreground: 240 100% 98%;
-    --accent: 190 100% 45%;
-    --accent-foreground: 240 100% 98%;
+    --secondary-foreground: 240 100% 20%; /* Darkened */
     --ring: 220 85% 45%;
     --sidebar-background: 220 40% 97%;
     --sidebar-foreground: 220 60% 25%;
@@ -187,22 +175,20 @@ All colors MUST be HSL.
     --sidebar-border: 220 30% 90%;
   }
 
-  /* DESERT NEUTRAL (Light) */
+  /* MODERN BEIGE (Light) */
   [data-mode='light'][data-palette='desert'] {
-    --background: 35 40% 96%;
-    --card: 35 40% 98%;
-    --popover: 35 40% 98%;
-    --primary: 35 60% 40%;
-    --primary-foreground: 35 100% 98%;
-    --secondary: 45 60% 50%;
-    --secondary-foreground: 45 100% 10%;
-    --accent: 25 70% 45%;
-    --accent-foreground: 240 100% 98%;
-    --ring: 35 60% 40%;
-    --sidebar-background: 35 30% 97%;
-    --sidebar-foreground: 35 60% 20%;
-    --sidebar-primary: 35 60% 40%;
-    --sidebar-border: 35 20% 90%;
+    --background: 34 33% 96%;
+    --card: 34 33% 98%;
+    --popover: 34 33% 98%;
+    --primary: 25 40% 35%; /* Espresso */
+    --primary-foreground: 34 100% 98%;
+    --secondary: 35 25% 75%; /* Latte */
+    --secondary-foreground: 25 40% 20%; /* Darkened */
+    --ring: 25 40% 35%;
+    --sidebar-background: 34 25% 97%;
+    --sidebar-foreground: 25 40% 25%;
+    --sidebar-primary: 25 40% 35%;
+    --sidebar-border: 34 20% 90%;
   }
 
   /* SAKURA PINK (Light) */
@@ -213,9 +199,7 @@ All colors MUST be HSL.
     --primary: 335 85% 75%;
     --primary-foreground: 335 100% 20%;
     --secondary: 350 90% 85%;
-    --secondary-foreground: 350 100% 20%;
-    --accent: 160 50% 80%;
-    --accent-foreground: 160 100% 20%;
+    --secondary-foreground: 350 100% 25%; /* Darkened */
     --ring: 335 85% 75%;
     --sidebar-background: 335 40% 98%;
     --sidebar-foreground: 335 60% 30%;
