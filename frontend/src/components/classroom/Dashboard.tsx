@@ -377,7 +377,9 @@ const Dashboard = () => {
   const textColor = "hsl(var(--foreground))";
   const subColor = "hsl(var(--muted-foreground))";
   const bg = "hsl(var(--card) / 0.7)";
-  const border = "hsl(var(--border) /  const getTimeBasedGreeting = () => {
+  const border = "hsl(var(--border) / 0.5)";
+
+  const getTimeBasedGreeting = () => {
     const hour = new Date().getHours();
     if (hour < 12) return "Good morning";
     if (hour < 18) return "Good afternoon";
@@ -756,9 +758,6 @@ const Dashboard = () => {
         </div>
       </div>
     </div>
-  );
-};
-   </div>
   );
 };
 
