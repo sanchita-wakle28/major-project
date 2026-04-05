@@ -43,7 +43,7 @@ const Leaderboard = () => {
           }}
         >
           {sortOptions.map(opt => (
-            <option key={opt.value} value={opt.value} style={{ background: theme === "light" ? "#fff" : "#1a1a2e" }}>
+            <option key={opt.value} value={opt.value} style={{ background: "hsl(var(--card))", color: "hsl(var(--foreground))" }}>
               {opt.label}
             </option>
           ))}

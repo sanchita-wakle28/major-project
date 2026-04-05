@@ -221,7 +221,7 @@ const StreakCalendar = () => {
                     : "transparent",
                   color: selectedYear === year 
                     ? "white" 
-                    : (theme === "light" ? "#64748b" : "#94a3b8"),
+                    : "hsl(var(--muted-foreground))",
                   transition: "all 0.2s"
                 }}
               >
@@ -407,7 +407,7 @@ const StreakCalendar = () => {
               width: "14px", 
               height: "14px", 
               borderRadius: "3px",
-              background: theme === "light" ? "rgba(0,0,0,0.08)" : "rgba(255,255,255,0.08)"
+              background: "hsl(var(--muted) / 0.3)"
             }} />
             <span>No activity</span>
           </div>

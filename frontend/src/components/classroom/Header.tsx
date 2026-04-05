@@ -164,31 +164,31 @@ const Header = () => {
               height: '14px',
               borderRadius: '50%',
               background: [
-                { id: 'crimson', color: '#dc2626' },
-                { id: 'sunset', color: '#f59e0b' },
-                { id: 'desert', color: '#d97706' },
-                { id: 'forest', color: '#14532d' },
-                { id: 'emerald', color: '#10b981' },
-                { id: 'ocean', color: '#007BFF' },
+                { id: 'crimson', color: '#991b1b' },
+                { id: 'sunset', color: '#f97316' },
+                { id: 'desert', color: '#92400e' },
+                { id: 'forest', color: '#166534' },
+                { id: 'emerald', color: '#059669' },
+                { id: 'ocean', color: '#2563eb' },
                 { id: 'navy', color: '#1e3a8a' },
-                { id: 'indigo', color: '#6366f1' },
-                { id: 'neon', color: '#a855f7' },
-                { id: 'sakura', color: '#f472b6' },
+                { id: 'indigo', color: '#4f46e5' },
+                { id: 'neon', color: '#9333ea' },
+                { id: 'sakura', color: '#db2777' },
               ].find(p => p.id === palette)?.color || 'hsl(var(--primary))',
               boxShadow: '0 0 8px hsl(var(--primary) / 0.3)'
             }} />
-            <span style={{ display: 'none', '@media (min-width: 768px)': { display: 'block' } } as any}>
+            <span className="hidden md:block">
               {[
-                { id: 'crimson', name: 'Crimson' },
-                { id: 'sunset', name: 'Sunset' },
-                { id: 'desert', name: 'Beige' },
-                { id: 'forest', name: 'Forest' },
-                { id: 'emerald', name: 'Emerald' },
-                { id: 'ocean', name: 'Ocean' },
-                { id: 'navy', name: 'Atlantic' },
-                { id: 'indigo', name: 'Indigo' },
-                { id: 'neon', name: 'Neon' },
-                { id: 'sakura', name: 'Sakura' },
+                { id: 'crimson', name: 'Blood Moon' },
+                { id: 'sunset', name: 'Solstice Flare' },
+                { id: 'desert', name: 'Sahara Zen' },
+                { id: 'forest', name: 'Shadow Woods' },
+                { id: 'emerald', name: 'Enchanted Grove' },
+                { id: 'ocean', name: 'Abyssal Azure' },
+                { id: 'navy', name: 'Celestial Void' },
+                { id: 'indigo', name: 'Cyber Neon' },
+                { id: 'neon', name: 'Synthwave Dream' },
+                { id: 'sakura', name: 'Sakura Blooms' },
               ].find(p => p.id === palette)?.name || 'Theme'}
             </span>
             <ChevronDown size={14} style={{ transform: showPalettes ? 'rotate(180deg)' : 'rotate(0)', transition: 'transform 0.2s' }} />
@@ -211,16 +211,16 @@ const Header = () => {
               gap: '4px'
             }}>
               {[
-                { id: 'crimson', color: '#dc2626', name: 'Crimson Tide' },
-                { id: 'sunset', color: '#f59e0b', name: 'Sunset Glow' },
-                { id: 'desert', color: '#92400e', name: 'Modern Beige' },
-                { id: 'forest', color: '#14532d', name: 'Forest Dark' },
-                { id: 'emerald', color: '#10b981', name: 'Emerald Dream' },
-                { id: 'ocean', color: '#007BFF', name: 'Ocean Breeze' },
-                { id: 'navy', color: '#1e3a8a', name: 'Deep Atlantic' },
-                { id: 'indigo', color: '#6366f1', name: 'Indigo Night' },
-                { id: 'neon', color: '#a855f7', name: 'Midnight Neon' },
-                { id: 'sakura', color: '#f472b6', name: 'Sakura Petal' },
+                { id: 'crimson', color: '#991b1b', name: 'Blood Moon' },
+                { id: 'sunset', color: '#f97316', name: 'Solstice Flare' },
+                { id: 'desert', color: '#92400e', name: 'Sahara Zen' },
+                { id: 'forest', color: '#166534', name: 'Shadow Woods' },
+                { id: 'emerald', color: '#059669', name: 'Enchanted Grove' },
+                { id: 'ocean', color: '#2563eb', name: 'Abyssal Azure' },
+                { id: 'navy', color: '#1e3a8a', name: 'Celestial Void' },
+                { id: 'indigo', color: '#4f46e5', name: 'Cyber Neon' },
+                { id: 'neon', color: '#9333ea', name: 'Synthwave Dream' },
+                { id: 'sakura', color: '#db2777', name: 'Sakura Blooms' },
               ].map(p => (
                 <button
                   key={p.id}
