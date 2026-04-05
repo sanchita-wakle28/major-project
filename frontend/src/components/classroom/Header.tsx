@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useAppContext } from '../../context/AppContext';
 import { getLevelFromXP } from '../../lib/xpUtils';
-import { Bell, Moon, Sun, Search, Menu, User, Settings, LogOut, Users } from 'lucide-react';
+import { Bell, Moon, Sun, Search, Menu, User, Settings, LogOut, Users, ChevronDown, Palette } from 'lucide-react';
 import AccountSwitcher from './AccountSwitcher';
 
 const Header = () => {
@@ -11,11 +11,12 @@ const Header = () => {
 
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
-  const [showAccountSwitcher, setShowAccountSwitcher] = useState(false);
+  const [showPalettes, setShowPalettes] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
   const notificationRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
+  const paletteRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -24,6 +25,9 @@ const Header = () => {
       }
       if (profileRef.current && !profileRef.current.contains(event.target as Node)) {
         setShowProfile(false);
+      }
+      if (paletteRef.current && !paletteRef.current.contains(event.target as Node)) {
+        setShowPalettes(false);
       }
     };
 
@@ -136,36 +140,125 @@ const Header = () => {
           {theme === 'light' ? <Moon size={20} /> : <Sun size={20} />}
         </button>
 
-        <div style={{ display: 'flex', gap: '8px', padding: '10px', background: 'hsl(var(--card) / 0.5)', borderRadius: '20px', border: '1px solid hsl(var(--border) / 0.3)' }}>
-          {[
-            { id: 'crimson', color: '#dc2626', name: 'Crimson Tide' },
-            { id: 'sunset', color: '#f59e0b', name: 'Sunset Glow' },
-            { id: 'desert', color: '#d97706', name: 'Desert Sand (Neutral)' },
-            { id: 'forest', color: '#14532d', name: 'Forest Dark' },
-            { id: 'emerald', color: '#10b981', name: 'Emerald Dream' },
-            { id: 'ocean', color: '#007BFF', name: 'Ocean Breeze (OG)' },
-            { id: 'navy', color: '#1e3a8a', name: 'Navy Blue' },
-            { id: 'indigo', color: '#6366f1', name: 'Indigo Night' },
-            { id: 'neon', color: '#a855f7', name: 'Midnight Neon' },
-            { id: 'sakura', color: '#f472b6', name: 'Sakura Petal' },
-          ].map(p => (
-            <button
-              key={p.id}
-              onClick={() => setPalette(p.id)}
-              title={p.name}
-              style={{
-                width: '14px',
-                height: '14px',
-                borderRadius: '50%',
-                background: p.color,
-                border: palette === p.id ? '2px solid hsl(var(--foreground))' : '2px solid transparent',
-                cursor: 'pointer',
-                transition: 'all 0.2s',
-                transform: palette === p.id ? 'scale(1.25)' : 'scale(1)',
-                boxShadow: palette === p.id ? `0 0 12px ${p.color}88` : 'none'
-              }}
-            />
-          ))}
+        <div ref={paletteRef} style={{ position: 'relative' }}>
+          <button
+            onClick={() => setShowPalettes(!showPalettes)}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '10px',
+              padding: '8px 15px',
+              background: 'hsl(var(--card) / 0.8)',
+              borderRadius: '20px',
+              border: `1px solid hsl(var(--border) / 0.3)`,
+              cursor: 'pointer',
+              transition: 'all 0.2s',
+              color: 'hsl(var(--foreground))',
+              fontWeight: '600',
+              fontSize: '13px'
+            }}
+          >
+            <div style={{
+              width: '14px',
+              height: '14px',
+              borderRadius: '50%',
+              background: [
+                { id: 'crimson', color: '#dc2626' },
+                { id: 'sunset', color: '#f59e0b' },
+                { id: 'desert', color: '#d97706' },
+                { id: 'forest', color: '#14532d' },
+                { id: 'emerald', color: '#10b981' },
+                { id: 'ocean', color: '#007BFF' },
+                { id: 'navy', color: '#1e3a8a' },
+                { id: 'indigo', color: '#6366f1' },
+                { id: 'neon', color: '#a855f7' },
+                { id: 'sakura', color: '#f472b6' },
+              ].find(p => p.id === palette)?.color || 'hsl(var(--primary))',
+              boxShadow: '0 0 8px hsl(var(--primary) / 0.3)'
+            }} />
+            <span style={{ display: 'none', '@media (min-width: 768px)': { display: 'block' } } as any}>
+              {[
+                { id: 'crimson', name: 'Crimson' },
+                { id: 'sunset', name: 'Sunset' },
+                { id: 'desert', name: 'Desert' },
+                { id: 'forest', name: 'Forest' },
+                { id: 'emerald', name: 'Emerald' },
+                { id: 'ocean', name: 'Ocean' },
+                { id: 'navy', name: 'Navy' },
+                { id: 'indigo', name: 'Indigo' },
+                { id: 'neon', name: 'Neon' },
+                { id: 'sakura', name: 'Sakura' },
+              ].find(p => p.id === palette)?.name || 'Theme'}
+            </span>
+            <ChevronDown size={14} style={{ transform: showPalettes ? 'rotate(180deg)' : 'rotate(0)', transition: 'transform 0.2s' }} />
+          </button>
+
+          {showPalettes && (
+            <div style={{
+              position: 'absolute',
+              top: '45px',
+              right: 0,
+              width: '200px',
+              background: 'hsl(var(--card))',
+              borderRadius: '12px',
+              border: `1px solid hsl(var(--border) / 0.5)`,
+              boxShadow: '0 10px 30px rgba(0,0,0,0.2)',
+              padding: '8px',
+              zIndex: 1100,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '4px'
+            }}>
+              {[
+                { id: 'crimson', color: '#dc2626', name: 'Crimson Tide' },
+                { id: 'sunset', color: '#f59e0b', name: 'Sunset Glow' },
+                { id: 'desert', color: '#d97706', name: 'Desert Sand' },
+                { id: 'forest', color: '#14532d', name: 'Forest Dark' },
+                { id: 'emerald', color: '#10b981', name: 'Emerald Dream' },
+                { id: 'ocean', color: '#007BFF', name: 'Ocean Breeze' },
+                { id: 'navy', color: '#1e3a8a', name: 'Navy Blue' },
+                { id: 'indigo', color: '#6366f1', name: 'Indigo Night' },
+                { id: 'neon', color: '#a855f7', name: 'Midnight Neon' },
+                { id: 'sakura', color: '#f472b6', name: 'Sakura Petal' },
+              ].map(p => (
+                <button
+                  key={p.id}
+                  onClick={() => { setPalette(p.id); setShowPalettes(false); }}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '12px',
+                    padding: '10px 12px',
+                    borderRadius: '8px',
+                    border: 'none',
+                    background: palette === p.id ? 'hsl(var(--primary) / 0.1)' : 'transparent',
+                    color: palette === p.id ? 'hsl(var(--primary))' : 'hsl(var(--foreground))',
+                    cursor: 'pointer',
+                    transition: 'all 0.15s',
+                    width: '100%',
+                    textAlign: 'left',
+                    fontWeight: palette === p.id ? '700' : '500',
+                    fontSize: '13px'
+                  }}
+                  onMouseEnter={e => {
+                    if (palette !== p.id) e.currentTarget.style.background = 'hsl(var(--muted) / 0.5)';
+                  }}
+                  onMouseLeave={e => {
+                    if (palette !== p.id) e.currentTarget.style.background = 'transparent';
+                  }}
+                >
+                  <div style={{
+                    width: '12px',
+                    height: '12px',
+                    borderRadius: '50%',
+                    background: p.color,
+                    border: palette === p.id ? '2px solid hsl(var(--foreground))' : 'none'
+                  }} />
+                  {p.name}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div ref={notificationRef} style={{ position: 'relative' }}>
