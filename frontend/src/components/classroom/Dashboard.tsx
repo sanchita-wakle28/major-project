@@ -408,26 +408,40 @@ const Dashboard = () => {
           overflow: "hidden"
         }}
       >
-        <div style={{ position: "relative", zIndex: 1 }}>
-          <h2 style={{ fontSize: "14px", fontWeight: "800", opacity: 0.8, textTransform: "uppercase", letterSpacing: "2px", margin: "0 0 10px 0" }}>
-            {getTimeBasedGreeting()}
-          </h2>
-          <h1 style={{ margin: "0 0 15px 0", fontSize: "42px", fontWeight: "900", letterSpacing: "-1px" }}>
-            Welcome back, {currentUser?.name || "Student"}! 🎓
-          </h1>
-          <div style={{ display: "flex", gap: "32px" }}>
-             <div style={{ display: "flex", alignItems: "baseline", gap: "8px" }}>
-               <span style={{ fontSize: "32px", fontWeight: "900" }}>{pendingCount}</span>
-               <span style={{ fontSize: "14px", fontWeight: "700", opacity: 0.8 }}>Pending Tasks</span>
-             </div>
-             <div style={{ display: "flex", alignItems: "baseline", gap: "8px" }}>
-               <span style={{ fontSize: "32px", fontWeight: "900" }}>{allTasks.length}</span>
-               <span style={{ fontSize: "14px", fontWeight: "700", opacity: 0.8 }}>Total Lifetime Tasks</span>
-             </div>
-             <div style={{ display: "flex", alignItems: "baseline", gap: "8px" }}>
-               <span style={{ fontSize: "32px", fontWeight: "900" }}>{currentUser?.streaks?.daily || 0}</span>
-               <span style={{ fontSize: "14px", fontWeight: "700", opacity: 0.8 }}>Day Streak 🔥</span>
-             </div>
+        <div style={{ position: "relative", zIndex: 1, display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+          <div>
+            <h2 style={{ fontSize: "14px", fontWeight: "800", opacity: 0.8, textTransform: "uppercase", letterSpacing: "2px", margin: "0 0 10px 0" }}>
+              {getTimeBasedGreeting()}
+            </h2>
+            <h1 style={{ margin: "0 0 20px 0", fontSize: "42px", fontWeight: "900", letterSpacing: "-1px" }}>
+              Welcome back, {currentUser?.name || "Student"}! 🎓
+            </h1>
+            <div style={{ display: "flex", gap: "32px", marginBottom: "25px" }}>
+               <div style={{ display: "flex", alignItems: "baseline", gap: "8px" }}>
+                 <span style={{ fontSize: "32px", fontWeight: "900" }}>{pendingCount}</span>
+                 <span style={{ fontSize: "14px", fontWeight: "700", opacity: 0.8 }}>Pending</span>
+               </div>
+               <div style={{ display: "flex", alignItems: "baseline", gap: "8px" }}>
+                 <span style={{ fontSize: "32px", fontWeight: "900" }}>{currentUser?.streaks?.daily || 0}</span>
+                 <span style={{ fontSize: "14px", fontWeight: "700", opacity: 0.8 }}>Day Streak 🔥</span>
+               </div>
+               <div style={{ display: "flex", alignItems: "baseline", gap: "8px" }}>
+                 <span style={{ fontSize: "32px", fontWeight: "900" }}>{currentUser?.xp || 0}</span>
+                 <span style={{ fontSize: "14px", fontWeight: "700", opacity: 0.8 }}>Total XP</span>
+               </div>
+            </div>
+          </div>
+
+          <div style={{ textAlign: "right", background: "rgba(255,255,255,0.15)", padding: "20px", borderRadius: "20px", backdropFilter: "blur(10px)", border: "1px solid rgba(255,255,255,0.2)" }}>
+            <p style={{ margin: 0, fontSize: "12px", fontWeight: "800", opacity: 0.8, textTransform: "uppercase" }}>Current Standing</p>
+            <p style={{ margin: "5px 0", fontSize: "28px", fontWeight: "900" }}>Level {currentUser?.level || 1}</p>
+            <div style={{ width: "120px", height: "6px", background: "rgba(255,255,255,0.2)", borderRadius: "3px", overflow: "hidden", marginTop: "10px" }}>
+               <motion.div 
+                initial={{ width: 0 }}
+                animate={{ width: `${(currentUser?.xp || 0) % 100}%` }}
+                style={{ height: "100%", background: "white" }} 
+               />
+            </div>
           </div>
         </div>
         
