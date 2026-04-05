@@ -15,31 +15,31 @@ All colors MUST be HSL.
   /* --- MODE: LIGHT --- */
   [data-mode='light'] {
     --background: 210 40% 98%;
-    --foreground: 222 47% 11%; /* Deep Charcoal */
-    --card-foreground: 222 47% 11%;
-    --popover-foreground: 222 47% 11%;
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 35%; /* Darker Muted */
+    --foreground: 0 0% 0%; /* Absolute Black */
+    --card-foreground: 0 0% 0%;
+    --popover-foreground: 0 0% 0%;
+    --muted: 210 40% 94%;
+    --muted-foreground: 222 47% 15%; /* Heavily Darkened */
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
-    --border: 214 32% 85%;
-    --input: 214 32% 85%;
+    --border: 0 0% 0%; /* Bold borders */
+    --input: 0 0% 0%;
   }
 
   /* INDIGO NIGHT (Light) */
   [data-mode='light'][data-palette='indigo'] {
-    --background: 231 46% 94%; /* Tinted Background */
-    --foreground: 231 60% 12% !important;
-    --card: 231 46% 91%; /* Slightly deeper than bg */
+    --background: 231 46% 94%;
+    --foreground: 0 0% 0% !important; /* Pitch Black */
+    --card: 231 46% 91%;
     --popover: 231 46% 91%;
     --primary: 231 95% 55%;
-    --primary-foreground: 0 0% 100%;
+    --primary-foreground: 0 0% 90%;
     --secondary: 275 80% 65%;
-    --secondary-foreground: 231 60% 12% !important;
+    --secondary-foreground: 0 0% 0% !important;
     --ring: 231 95% 55%;
     --sidebar-background: 231 30% 89%;
-    --sidebar-foreground: 231 60% 12%;
-    --sidebar-border: 231 20% 82%;
+    --sidebar-foreground: 0 0% 0%;
+    --sidebar-border: 0 0% 0%;
   }
 
   /* EMERALD DREAM (Light) */
@@ -81,66 +81,67 @@ All colors MUST be HSL.
   /* SUNSET GLOW (Light) */
   /* SUNSET GLOW (Light) */
   /* SUNSET GLOW (Light) */
+  /* SUNSET GLOW (Light) */
   [data-mode='light'][data-palette='sunset'] {
-    --background: 31 75% 94%; /* Peachy Peach */
-    --foreground: 31 92% 10% !important;
+    --background: 31 75% 94%;
+    --foreground: 0 0% 0% !important; /* Pitch Black */
     --card: 31 75% 89%;
     --popover: 31 75% 89%;
     --primary: 25 100% 50%;
     --primary-foreground: 0 0% 100%;
     --secondary: 45 100% 50%;
-    --secondary-foreground: 31 92% 10% !important;
+    --secondary-foreground: 0 0% 0% !important;
     --ring: 25 100% 50%;
     --sidebar-background: 31 50% 87%;
-    --sidebar-foreground: 31 92% 10%;
-    --sidebar-border: 31 30% 80%;
+    --sidebar-foreground: 0 0% 0%;
+    --sidebar-border: 0 0% 0%;
   }
 
   /* MIDNIGHT NEON (Light) */
   [data-mode='light'][data-palette='neon'] {
-    --background: 286 44% 94%; /* Lavender Tinted */
-    --foreground: 286 91% 10% !important;
+    --background: 286 44% 94%;
+    --foreground: 0 0% 0% !important; /* Pitch Black */
     --card: 286 44% 89%;
     --popover: 286 44% 89%;
     --primary: 285 95% 65%;
     --primary-foreground: 0 0% 100%;
     --secondary: 195 95% 50%;
-    --secondary-foreground: 286 91% 10% !important;
+    --secondary-foreground: 0 0% 0% !important;
     --ring: 285 95% 65%;
     --sidebar-background: 286 35% 87%;
-    --sidebar-foreground: 286 91% 10%;
-    --sidebar-border: 286 20% 80%;
+    --sidebar-foreground: 0 0% 0%;
+    --sidebar-border: 0 0% 0%;
   }
 
   /* OCEAN BREEZE (Light) */
   [data-mode='light'][data-palette='ocean'] {
-    --background: 206 58% 94%; /* Breezy Blue tint */
-    --foreground: 206 83% 10% !important;
+    --background: 206 58% 94%;
+    --foreground: 0 0% 0% !important; /* Pitch Black */
     --card: 206 58% 89%;
     --popover: 206 58% 89%;
     --primary: 215 100% 50%;
     --primary-foreground: 0 0% 100%;
     --secondary: 199 89% 48%;
-    --secondary-foreground: 206 83% 10% !important;
+    --secondary-foreground: 0 0% 0% !important;
     --ring: 215 100% 50%;
     --sidebar-background: 206 40% 87%;
-    --sidebar-foreground: 206 83% 10%;
-    --sidebar-border: 206 30% 80%;
+    --sidebar-foreground: 0 0% 0%;
+    --sidebar-border: 0 0% 0%;
   }
 
   /* CRIMSON TIDE (Light) */
   [data-mode='light'][data-palette='crimson'] {
-    --background: 1 65% 95%; /* Rose Tinted */
-    --foreground: 1 85% 10% !important;
+    --background: 1 65% 95%;
+    --foreground: 0 0% 0% !important; /* Pitch Black */
     --card: 1 65% 91%;
     --popover: 1 65% 91%;
     --primary: 0 85% 55%;
     --primary-foreground: 0 0% 100%;
     --secondary: 20 90% 60%;
-    --secondary-foreground: 1 85% 10% !important;
+    --secondary-foreground: 0 0% 0% !important;
     --ring: 0 85% 55%;
     --sidebar-background: 1 45% 89%;
-    --sidebar-foreground: 1 85% 10%;
+    --sidebar-foreground: 0 0% 0%;
     --sidebar-border: 1 30% 82%;
   }
 
@@ -162,18 +163,18 @@ All colors MUST be HSL.
 
   /* DEEP ATLANTIC (Light) */
   [data-mode='light'][data-palette='navy'] {
-    --background: 222 35% 92%; /* Deep Navy Tints */
-    --foreground: 222 47% 11% !important;
+    --background: 222 35% 92%;
+    --foreground: 0 0% 0% !important; /* Pitch Black */
     --card: 222 35% 87%;
     --popover: 222 35% 87%;
     --primary: 222 80% 40%;
     --primary-foreground: 0 0% 100%;
     --secondary: 222 60% 50%;
-    --secondary-foreground: 222 47% 11% !important;
+    --secondary-foreground: 0 0% 0% !important;
     --ring: 222 80% 40%;
     --sidebar-background: 222 25% 85%;
-    --sidebar-foreground: 222 47% 11%;
-    --sidebar-border: 222 20% 78%;
+    --sidebar-foreground: 0 0% 0%;
+    --sidebar-border: 0 0% 0%;
   }
 
   /* MODERN BEIGE (Light) */
