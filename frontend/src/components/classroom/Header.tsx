@@ -12,6 +12,7 @@ const Header = () => {
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
   const [showPalettes, setShowPalettes] = useState(false);
+  const [showAccountSwitcher, setShowAccountSwitcher] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
   const notificationRef = useRef<HTMLDivElement>(null);
