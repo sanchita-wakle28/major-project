@@ -70,6 +70,7 @@ export interface User {
   streakCalendar?: StreakDay[];
   currentStreak?: number;
   revisionNotes?: string;
+  usernameChangeCount?: number;
 }
 
 export const generateUsers = (): User[] => {

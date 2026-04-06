@@ -8,10 +8,42 @@ import { deleteUserAccount } from "../../services/api";
 
 const UserProfileModal = () => {
   const { selectedUser, setSelectedUser, theme, cancelTimer, leaderboard } = useAppContext();
-  const { logout, currentUser } = useAuth();
+  const { logout, currentUser, updateCurrentUser } = useAuth();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showJumpMenu, setShowJumpMenu] = useState(false);
+  const [isEditingUsername, setIsEditingUsername] = useState(false);
+  const [editUsername, setEditUsername] = useState("");
   const jumpMenuRef = useRef<HTMLDivElement>(null);
+
+  const handleUsernameChange = () => {
+    if (!editUsername.trim() || !currentUser) return;
+    const cleanUsername = editUsername.trim().toLowerCase().replace(/\s/g, '');
+    
+    if (cleanUsername === currentUser.username) {
+      setIsEditingUsername(false);
+      return;
+    }
+
+    // Validation
+    const changeCount = currentUser.usernameChangeCount || 0;
+    if (changeCount > 0) {
+      const studyStreak = currentUser.streaks?.study || 0;
+      const dailyStreak = currentUser.streaks?.daily || 0;
+      
+      if (studyStreak < 7 || dailyStreak < 30) {
+        toast.error(`Conditions not met: ${7-studyStreak} more study days & ${30-dailyStreak} more login days needed.`);
+        return;
+      }
+    }
+
+    updateCurrentUser({ 
+      username: cleanUsername,
+      usernameChangeCount: (currentUser.usernameChangeCount || 0) + 1
+    });
+    
+    toast.success("Username updated! 🎉");
+    setIsEditingUsername(false);
+  };
 
   // Find current user's index in leaderboard
   const currentIndex = selectedUser ? leaderboard.findIndex(u => u.id === selectedUser.id) : -1;
@@ -291,10 +323,91 @@ const UserProfileModal = () => {
           }}>{selectedUser.avatar || (selectedUser.name ? selectedUser.name[0] : 'U')}</div>
           <div>
             <h3 style={{ margin: 0, fontSize: "24px", fontWeight: "800", color: "hsl(var(--foreground))" }}>{selectedUser.name || "Unknown User"}</h3>
-            <p style={{ margin: "5px 0", color: "hsl(var(--primary))", fontSize: "15px", fontWeight: "700" }}>@{selectedUser.username || "user"}</p>
+            
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", margin: "5px 0" }}>
+              {isOwnProfile && isEditingUsername ? (
+                <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                  <span style={{ color: "hsl(var(--primary))", fontWeight: "700" }}>@</span>
+                  <input
+                    type="text"
+                    value={editUsername}
+                    onChange={(e) => setEditUsername(e.target.value.toLowerCase().replace(/\s/g, ''))}
+                    onKeyDown={(e) => e.key === 'Enter' && handleUsernameChange()}
+                    autoFocus
+                    style={{
+                      background: "hsl(var(--background))",
+                      border: "1px solid hsl(var(--primary))",
+                      borderRadius: "6px",
+                      padding: "4px 8px",
+                      color: "hsl(var(--foreground))",
+                      fontSize: "14px",
+                      fontWeight: "700",
+                      width: "150px",
+                      outline: "none"
+                    }}
+                  />
+                  <button 
+                    onClick={handleUsernameChange}
+                    style={{ background: "hsl(var(--primary))", color: "white", border: "none", borderRadius: "6px", padding: "4px 8px", cursor: "pointer", fontSize: "12px", fontWeight: "700" }}
+                  >Save</button>
+                  <button 
+                    onClick={() => setIsEditingUsername(false)}
+                    style={{ background: "hsl(var(--muted)/0.2)", color: "hsl(var(--foreground))", border: "none", borderRadius: "6px", padding: "4px 8px", cursor: "pointer", fontSize: "12px", fontWeight: "700" }}
+                  >Cancel</button>
+                </div>
+              ) : (
+                <>
+                  <p style={{ margin: 0, color: "hsl(var(--primary))", fontSize: "15px", fontWeight: "700" }}>@{selectedUser.username || "user"}</p>
+                  {isOwnProfile && (
+                    <button
+                      onClick={() => {
+                        setEditUsername(selectedUser.username);
+                        setIsEditingUsername(true);
+                      }}
+                      style={{
+                        background: "none", border: "none", color: "hsl(var(--muted-foreground))", cursor: "pointer", padding: "2px", fontSize: "12px", opacity: 0.7, textDecoration: "underline", display: "flex", alignItems: "center", gap: "4px"
+                      }}
+                    >
+                      (Change)
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
+
             <p style={{ margin: "5px 0", fontSize: "14px", color: "hsl(var(--muted-foreground))", fontWeight: "600" }}>
               Roll: {selectedUser.rollNumber || "N/A"} • Age: {selectedUser.age || "N/A"}
             </p>
+            
+            {isOwnProfile && (selectedUser.usernameChangeCount || 0) > 0 && (
+              <div style={{ 
+                marginTop: "10px", 
+                fontSize: "11px", 
+                padding: "8px 12px", 
+                borderRadius: "8px", 
+                background: "hsl(var(--warning) / 0.1)", 
+                border: "1px solid hsl(var(--warning) / 0.2)",
+                color: "hsl(var(--foreground))"
+              }}>
+                <div style={{ fontWeight: "800", marginBottom: "4px", color: "hsl(var(--primary))" }}>
+                   Next Change Requirements:
+                </div>
+                <div style={{ display: "flex", gap: "10px" }}>
+                   <span style={{ color: (selectedUser.streaks?.study || 0) >= 7 ? "hsl(var(--secondary))" : "hsl(var(--destructive))", fontWeight: "700" }}>
+                     • Study: {selectedUser.streaks?.study || 0}/7 days
+                   </span>
+                   <span style={{ color: (selectedUser.streaks?.daily || 0) >= 30 ? "hsl(var(--secondary))" : "hsl(var(--destructive))", fontWeight: "700" }}>
+                     • Login: {selectedUser.streaks?.daily || 0}/30 days
+                   </span>
+                </div>
+              </div>
+            )}
+            
+            {isOwnProfile && (selectedUser.usernameChangeCount || 0) === 0 && (
+               <p style={{ margin: "4px 0 0 0", fontSize: "11px", color: "hsl(var(--secondary))", fontWeight: "700" }}>
+                 ✨ You can change your username for free once!
+               </p>
+            )}
           </div>
         </div>
 

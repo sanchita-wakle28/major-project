@@ -294,7 +294,7 @@ public class GoogleApiService {
                     if (!alreadyIn) {
                         Map<String, String> peerInfo = new HashMap<>();
                         peerInfo.put("userId", ip.getId());
-                        peerInfo.put("name", (ip.getName() != null ? ip.getName() : ip.getUsername()) + " (NexUser)");
+                        peerInfo.put("name", (ip.getName() != null ? ip.getName() : ip.getUsername()));
                         peerInfo.put("email", ip.getEmail());
                         peerInfo.put("photoUrl", ip.getAvatar() != null ? ip.getAvatar() : "");
                         peerInfo.put("role", "student");

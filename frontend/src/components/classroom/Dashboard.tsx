@@ -348,168 +348,79 @@ const Dashboard = () => {
   const border = "hsl(var(--border) / 0.5)";
 
   return (
-    <div style={{ padding: "0 10px" }}>
+    <div style={{ padding: "0 10px", maxWidth: "1600px", margin: "0 auto" }}>
       {bannerStyleTag}
+      
+      {/* 1. Hero Banner */}
       <div style={{
         background: "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))",
-        borderRadius: "24px",
-        padding: "32px",
+        borderRadius: "28px",
+        padding: "40px",
         marginBottom: "32px",
         color: "hsl(var(--primary-foreground))",
-        boxShadow: "0 20px 50px hsl(var(--primary) / 0.3)",
+        boxShadow: "0 20px 50px hsl(var(--primary) / 0.25)",
+        position: "relative",
+        overflow: "hidden"
       }}>
-        <h1 style={{ margin: "0 0 10px 0", fontSize: "32px", fontWeight: "700" }}>
-          Welcome back, {currentUser?.name || "Student"}! 🎓
-        </h1>
-        <div style={{ display: "flex", gap: "20px" }}>
-           <div>
-             <span style={{ fontSize: "24px", fontWeight: "800" }}>{pendingCount}</span>
-             <span style={{ fontSize: "14px", marginLeft: "8px", opacity: 0.9 }}>Pending Tasks</span>
-           </div>
-           <div>
-             <span style={{ fontSize: "24px", fontWeight: "800" }}>{allTasks.length}</span>
-             <span style={{ fontSize: "14px", marginLeft: "8px", opacity: 0.9 }}>Total Tasks</span>
-           </div>
+        {/* Decorative elements */}
+        <div style={{ position: "absolute", top: "-20px", right: "-20px", width: "150px", height: "150px", borderRadius: "50%", background: "white", opacity: 0.1 }} />
+        <div style={{ position: "absolute", bottom: "-40px", left: "20%", width: "100px", height: "100px", borderRadius: "50%", background: "white", opacity: 0.05 }} />
+
+        <div style={{ position: "relative", zIndex: 1 }}>
+          <h1 style={{ margin: "0 0 12px 0", fontSize: "36px", fontWeight: "800", letterSpacing: "-0.5px" }}>
+            Welcome back, {currentUser?.name || "Student"}! 🎓
+          </h1>
+          <div style={{ display: "flex", gap: "24px" }}>
+             <div style={{ background: "rgba(255,255,255,0.15)", padding: "10px 20px", borderRadius: "16px", backdropFilter: "blur(4px)" }}>
+               <span style={{ fontSize: "28px", fontWeight: "900" }}>{pendingCount}</span>
+               <span style={{ fontSize: "14px", marginLeft: "10px", opacity: 0.9, fontWeight: "600" }}>Pending Tasks</span>
+             </div>
+             <div style={{ background: "rgba(0,0,0,0.1)", padding: "10px 20px", borderRadius: "16px", backdropFilter: "blur(4px)" }}>
+               <span style={{ fontSize: "28px", fontWeight: "900" }}>{allTasks.length}</span>
+               <span style={{ fontSize: "14px", marginLeft: "10px", opacity: 0.9, fontWeight: "600" }}>Total Tasks</span>
+             </div>
+          </div>
         </div>
       </div>
 
+      {/* 2. News Banner */}
       {bannerJSX}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div style={{ background: bg, backdropFilter: "blur(12px)", borderRadius: "16px", padding: "20px", border: `1px solid ${border}` }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
-            <h2 style={{ margin: "0", fontSize: "20px", fontWeight: "700", color: textColor }}>My Tasks</h2>
-            <button 
-                onClick={handleSyncClassroom}
-                disabled={syncingClassroom}
-                style={{ 
-                  background: "hsl(var(--primary) / 0.1)", 
-                  color: "hsl(var(--primary))", 
-                  border: `1px solid hsl(var(--primary) / 0.3)`, 
-                  borderRadius: "10px", 
-                  padding: "6px 14px", 
-                  fontSize: "12px", 
-                  fontWeight: "700",
-                  cursor: syncingClassroom ? "default" : "pointer", 
-                  display: "flex", 
-                  alignItems: "center", 
-                  gap: "6px",
-                  opacity: syncingClassroom ? 0.6 : 1,
-                  transition: "all 0.2s"
-                }}
-            >
-              <RefreshCw size={14} style={{ opacity: syncingClassroom ? 0.5 : 1 }} /> 
-              {syncingClassroom ? "Syncing..." : "Sync Classroom"}
-            </button>
-          </div>
+      {/* 3. Main Dashboard Content */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        {/* Left Column: Tasks & Glance (8/12) */}
+        <div className="lg:col-span-8 flex flex-col gap-8">
           
-          <div style={{ 
-            background: "hsl(var(--primary) / 0.05)", 
-            padding: "15px", 
-            borderRadius: "12px", 
-            marginBottom: "20px",
-            border: "1px solid hsl(var(--primary) / 0.15)"
-          }}>
-            <div style={{ display: "flex", gap: "10px", marginBottom: "10px" }}>
-              <input
-                type="text"
-                placeholder="Add a new task..."
-                value={newTaskTitle}
-                onChange={e => setNewTaskTitle(e.target.value)}
-                onKeyDown={e => e.key === "Enter" && handleAddTask()}
-                style={{
-                  flex: 1,
-                  padding: "10px",
-                  borderRadius: "8px",
-                  border: `1px solid hsl(var(--border))`,
-                  background: 'hsl(var(--background) / 0.5)',
-                  color: textColor,
-                  fontSize: "14px",
-                  outline: "none"
-                }}
-              />
-              <button
-                onClick={handleAddTask}
-                disabled={!newTaskTitle.trim()}
-                style={{
-                  padding: "0 18px",
-                  borderRadius: "10px",
-                  border: "none",
-                  background: "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))",
-                  color: "hsl(var(--primary-foreground))",
-                  fontWeight: "800",
-                  cursor: "pointer",
-                  opacity: newTaskTitle.trim() ? 1 : 0.6,
-                  boxShadow: "0 4px 12px rgba(0,0,0,0.1)"
-                }}
-              >
-                Add
-              </button>
-            </div>
-            <div style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "13px", color: subColor, flexWrap: "wrap" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                <Calendar size={14} />
-                <span>For: {formatDate(newTaskDate)}</span>
+          {/* Weekly Glance - Horizontal Header Style */}
+          <div style={{ background: bg, backdropFilter: "blur(20px)", padding: "28px", borderRadius: "24px", border: `1px solid ${border}`, boxShadow: "0 10px 30px rgba(0,0,0,0.03)" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: "18px", fontWeight: "800", color: textColor }}>Weekly Glance</h3>
+                <p style={{ margin: "4px 0 0 0", fontSize: "12px", color: subColor }}>Quick view of your upcoming schedule</p>
               </div>
-              
-              <label style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer", marginLeft: "10px" }}>
-                <input 
-                  type="checkbox" 
-                  checked={isExam} 
-                  onChange={e => setIsExam(e.target.checked)}
-                  style={{ width: "16px", height: "16px", borderRadius: "4px", accentColor: "hsl(var(--destructive))" }}
-                />
-                <span style={{ fontWeight: "700", fontSize: "12px", color: isExam ? "hsl(var(--destructive))" : subColor }}>
-                  {isExam ? "🔥 Mark as Exam/Deadline" : "Mark as Exam"}
-                </span>
-              </label>
-
-              {selectedDate && (
-                <button 
-                  onClick={() => { setSelectedDate(null); setNewTaskDate(todayISO); }}
-                  style={{ background: "none", border: "none", color: "hsl(var(--primary))", cursor: "pointer", fontSize: "12px", marginLeft: "auto", fontWeight: "800" }}
-                >
-                  Clear Date
-                </button>
-              )}
-            </div>
-          </div>
-
-          <div style={{ maxHeight: "400px", overflowY: "auto", paddingRight: "5px" }}>
-            {sortedTasks.length > 0 ? (
-              sortedTasks.map((task: any) => (
-                <TaskCard
-                  key={task.id}
-                  task={task}
-                  theme={theme}
-                  onToggle={toggleTaskComplete}
-                  onDelete={deleteTask}
-                />
-              ))
-            ) : (
-              <p style={{ textAlign: "center", opacity: 0.6, fontSize: "14px", marginTop: "20px" }}>
-                {selectedDate ? `No tasks for ${formatDate(selectedDate)}` : "No tasks yet."}
-              </p>
-            )}
-          </div>
-        </div>
-
-        <div style={{ minWidth: 0 }}>
-          {/* Weekly Overview - Compact alternative to the main calendar */}
-          <div style={{ background: bg, padding: "24px", borderRadius: "24px", border: `1px solid ${border}`, boxSizing: "border-box" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
-              <h3 style={{ margin: 0, fontSize: "14px", fontWeight: "800", color: subColor }}>Weekly Glance</h3>
               <button 
                 onClick={() => handleDateSelect(todayISO)}
-                style={{ background: "none", border: "none", color: "hsl(var(--primary))", fontSize: "12px", fontWeight: "700", cursor: "pointer" }}
+                style={{ 
+                  background: "hsl(var(--primary) / 0.1)", 
+                  border: "none", 
+                  color: "hsl(var(--primary))", 
+                  fontSize: "12px", 
+                  fontWeight: "800", 
+                  cursor: "pointer",
+                  padding: "8px 16px",
+                  borderRadius: "10px",
+                  transition: "all 0.2s"
+                }}
               >
                 Go to Today
               </button>
             </div>
-            <div style={{ display: "flex", gap: "10px", overflowX: "auto", paddingBottom: "10px" }}>
-              {Array.from({ length: 7 }).map((_, i) => {
+            
+            <div style={{ display: "flex", gap: "12px", overflowX: "auto", paddingBottom: "8px", scrollbarWidth: "none" }}>
+              {Array.from({ length: 9 }).map((_, i) => {
                 const d = new Date();
-                d.setDate(d.getDate() + i - 3); // Center around today
+                d.setDate(d.getDate() + i - 2); // 2 days past, 6 days future
                 const iso = toISO(d);
                 const isToday = iso === todayISO;
                 const isSelected = iso === selectedDate;
@@ -520,28 +431,30 @@ const Dashboard = () => {
                     key={i}
                     onClick={() => handleDateSelect(iso)}
                     style={{
-                      minWidth: "55px",
-                      padding: "12px 8px",
-                      borderRadius: "14px",
-                      background: isSelected ? "hsl(var(--primary))" : isToday ? "hsl(var(--primary) / 0.1)" : "hsl(var(--muted) / 0.1)",
-                      border: `1px solid ${isSelected ? "hsl(var(--primary))" : "transparent"}`,
+                      minWidth: "75px",
+                      flex: 1,
+                      padding: "16px 10px",
+                      borderRadius: "18px",
+                      background: isSelected ? "hsl(var(--primary))" : isToday ? "hsl(var(--primary) / 0.12)" : "transparent",
+                      border: `1px solid ${isSelected ? "hsl(var(--primary))" : isToday ? "hsl(var(--primary) / 0.2)" : border}`,
                       display: "flex",
                       flexDirection: "column",
                       alignItems: "center",
-                      gap: "4px",
+                      gap: "6px",
                       cursor: "pointer",
                       transition: "all 0.2s",
+                      transform: isSelected ? "scale(1.05)" : "none",
                       color: isSelected ? "white" : textColor
                     }}
                   >
-                    <span style={{ fontSize: "10px", fontWeight: "800", opacity: 0.6 }}>
+                    <span style={{ fontSize: "11px", fontWeight: "800", opacity: isSelected ? 0.9 : 0.6, textTransform: "uppercase" }}>
                       {["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()]}
                     </span>
-                    <span style={{ fontSize: "16px", fontWeight: "900" }}>{d.getDate()}</span>
+                    <span style={{ fontSize: "20px", fontWeight: "900" }}>{d.getDate()}</span>
                     {dayTasks.length > 0 && (
-                      <div style={{ display: "flex", gap: "2px", marginTop: "4px" }}>
+                      <div style={{ display: "flex", gap: "3px", marginTop: "4px" }}>
                         {Array.from({ length: Math.min(dayTasks.length, 3) }).map((_, idx) => (
-                          <div key={idx} style={{ width: "4px", height: "4px", borderRadius: "2px", background: isSelected ? "white" : "hsl(var(--primary))" }} />
+                          <div key={idx} style={{ width: "5px", height: "5px", borderRadius: "50%", background: isSelected ? "white" : "hsl(var(--primary))" }} />
                         ))}
                       </div>
                     )}
@@ -550,15 +463,200 @@ const Dashboard = () => {
               })}
             </div>
           </div>
+
+          {/* Task Manager Section */}
+          <div style={{ background: bg, backdropFilter: "blur(20px)", borderRadius: "24px", padding: "28px", border: `1px solid ${border}`, boxShadow: "0 10px 30px rgba(0,0,0,0.03)" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "24px" }}>
+              <div>
+                <h2 style={{ margin: "0", fontSize: "22px", fontWeight: "800", color: textColor, letterSpacing: "-0.5px" }}>My Task Manager</h2>
+                <p style={{ margin: "4px 0 0 0", fontSize: "13px", color: subColor }}>
+                  {selectedDate ? `Tasks for ${formatDate(selectedDate)}` : "All pending assignments & goals"}
+                </p>
+              </div>
+              <button 
+                  onClick={handleSyncClassroom}
+                  disabled={syncingClassroom}
+                  style={{ 
+                    background: syncingClassroom ? "transparent" : "linear-gradient(135deg, hsl(var(--primary) / 0.2), hsl(var(--secondary) / 0.2))", 
+                    color: "hsl(var(--primary))", 
+                    border: `1px solid hsl(var(--primary) / 0.2)`, 
+                    borderRadius: "12px", 
+                    padding: "10px 18px", 
+                    fontSize: "13px", 
+                    fontWeight: "800",
+                    cursor: syncingClassroom ? "default" : "pointer", 
+                    display: "flex", 
+                    alignItems: "center", 
+                    gap: "8px",
+                    opacity: syncingClassroom ? 0.6 : 1,
+                    transition: "all 0.2s"
+                  }}
+              >
+                <RefreshCw size={16} className={syncingClassroom ? "animate-spin" : ""} /> 
+                {syncingClassroom ? "Syncing..." : "Sync Classroom"}
+              </button>
+            </div>
+            
+            {/* Task Input Area */}
+            <div style={{ 
+              background: "hsl(var(--primary) / 0.03)", 
+              padding: "20px", 
+              borderRadius: "20px", 
+              marginBottom: "28px",
+              border: `1px solid ${border}`
+            }}>
+              <div style={{ display: "flex", gap: "12px", marginBottom: "16px" }}>
+                <div style={{ position: "relative", flex: 1 }}>
+                  <input
+                    type="text"
+                    placeholder="Capture a new objective..."
+                    value={newTaskTitle}
+                    onChange={e => setNewTaskTitle(e.target.value)}
+                    onKeyDown={e => e.key === "Enter" && handleAddTask()}
+                    style={{
+                      width: "100%",
+                      padding: "14px 18px",
+                      borderRadius: "14px",
+                      border: `1px solid ${border}`,
+                      background: 'hsl(var(--background))',
+                      color: textColor,
+                      fontSize: "15px",
+                      fontWeight: "600",
+                      outline: "none",
+                      boxShadow: "inset 0 2px 4px rgba(0,0,0,0.02)",
+                      transition: "border-color 0.2s"
+                    }}
+                  />
+                </div>
+                <button
+                  onClick={handleAddTask}
+                  disabled={!newTaskTitle.trim()}
+                  style={{
+                    padding: "0 24px",
+                    borderRadius: "14px",
+                    border: "none",
+                    background: "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))",
+                    color: "white",
+                    fontWeight: "800",
+                    cursor: "pointer",
+                    fontSize: "15px",
+                    opacity: newTaskTitle.trim() ? 1 : 0.4,
+                    boxShadow: "0 8px 20px hsl(var(--primary) / 0.25)",
+                    transition: "all 0.2s"
+                  }}
+                >
+                  Create Task
+                </button>
+              </div>
+              
+              <div style={{ display: "flex", alignItems: "center", gap: "16px", fontSize: "14px", color: subColor, flexWrap: "wrap" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "8px", background: "hsl(var(--muted) / 0.3)", padding: "6px 12px", borderRadius: "8px" }}>
+                  <Calendar size={16} />
+                  <span style={{ fontWeight: "700" }}>{formatDate(newTaskDate)}</span>
+                </div>
+                
+                <label style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", userSelect: "none" }}>
+                  <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
+                    <input 
+                      type="checkbox" 
+                      checked={isExam} 
+                      onChange={e => setIsExam(e.target.checked)}
+                      style={{ 
+                        width: "18px", 
+                        height: "18px", 
+                        borderRadius: "5px", 
+                        cursor: "pointer",
+                        accentColor: "hsl(var(--destructive))"
+                      }}
+                    />
+                  </div>
+                  <span style={{ fontWeight: "700", fontSize: "13px", color: isExam ? "hsl(var(--destructive))" : subColor, transition: "color 0.2s" }}>
+                    {isExam ? "🔥 Critical Deadline" : "Mark as Exam"}
+                  </span>
+                </label>
+
+                {selectedDate && (
+                  <button 
+                    onClick={() => { setSelectedDate(null); setNewTaskDate(todayISO); }}
+                    style={{ background: "none", border: "none", color: "hsl(var(--primary))", cursor: "pointer", fontSize: "13px", marginLeft: "auto", fontWeight: "800", display: "flex", alignItems: "center", gap: "4px" }}
+                  >
+                    Reset Filter
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Task List (SCROLLABLE Area) */}
+            <div style={{ 
+              maxHeight: "500px", 
+              overflowY: "auto", 
+              paddingRight: "10px",
+              scrollbarWidth: "thin",
+              scrollbarColor: "hsl(var(--border)) transparent"
+            }}>
+              {sortedTasks.length > 0 ? (
+                <div style={{ display: "grid", gap: "2px" }}>
+                  {sortedTasks.map((task: any) => (
+                    <TaskCard
+                      key={task.id}
+                      task={task}
+                      theme={theme}
+                      onToggle={toggleTaskComplete}
+                      onDelete={deleteTask}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div style={{ textAlign: "center", padding: "60px 0", opacity: 0.5 }}>
+                  <div style={{ fontSize: "40px", marginBottom: "16px" }}>✨</div>
+                  <h3 style={{ fontSize: "16px", fontWeight: "700", margin: "0" }}>All caught up!</h3>
+                  <p style={{ margin: "4px 0 0 0", fontSize: "14px" }}>
+                    {selectedDate ? `No objectives found for ${formatDate(selectedDate)}` : "No pending objectives. Enjoy your day!"}
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-          <ExamCountdown />
-          <QuickRevisionNotes />
-          <PracticeQuiz />
+        {/* Right Column: Sidebar Stats & Assistant (4/12) */}
+        <div className="lg:col-span-4 flex flex-col gap-8">
+          
+          {/* 1. Exam Countdown - Highlight Widget */}
+          <div style={{ boxShadow: "0 15px 35px hsl(var(--destructive) / 0.1)" }}>
+             <ExamCountdown />
+          </div>
+
+          {/* 2. AI Assistant & Quick Notes */}
+          <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
+            <QuickRevisionNotes />
+            <PracticeQuiz />
+          </div>
+
+          {/* 3. Small Stats Card (Optional extra) */}
+          <div style={{ 
+            background: "linear-gradient(135deg, hsl(var(--card)), hsl(var(--muted) / 0.5))", 
+            padding: "24px", 
+            borderRadius: "24px", 
+            border: `1px solid ${border}`,
+            display: "flex",
+            alignItems: "center",
+            gap: "16px",
+            boxShadow: "0 10px 25px rgba(0,0,0,0.02)"
+          }}>
+            <div style={{ width: "48px", height: "48px", borderRadius: "14px", background: "hsl(var(--secondary) / 0.15)", display: "flex", alignItems: "center", justifyContent: "center", color: "hsl(var(--secondary))" }}>
+              <ShieldCheck size={24} />
+            </div>
+            <div>
+              <p style={{ margin: 0, fontSize: "12px", color: subColor, fontWeight: "700", textTransform: "uppercase" }}>Academic Standing</p>
+              <p style={{ margin: 0, fontSize: "16px", color: textColor, fontWeight: "800" }}>Verified Scholar</p>
+            </div>
+          </div>
+          
         </div>
       </div>
     </div>
+
   );
 };
 
