@@ -213,7 +213,7 @@ const Header = () => {
               display: 'grid',
               gridTemplateColumns: '1fr',
               gap: '2px',
-              maxHeight: '400px',
+              maxHeight: '500px',
               overflowY: 'auto'
             }}>
               {[
