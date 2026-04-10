@@ -163,64 +163,72 @@ const Header = () => {
               width: '14px',
               height: '14px',
               borderRadius: '50%',
-              background: [
-                { id: 'crimson', color: '#991b1b' },
-                { id: 'sunset', color: '#f97316' },
-                { id: 'desert', color: '#92400e' },
-                { id: 'forest', color: '#166534' },
-                { id: 'emerald', color: '#059669' },
-                { id: 'ocean', color: '#2563eb' },
-                { id: 'navy', color: '#1e3a8a' },
-                { id: 'indigo', color: '#4f46e5' },
-                { id: 'neon', color: '#9333ea' },
-                { id: 'sakura', color: '#db2777' },
+            background: [
+                { id: 'bloodmoon', color: '#af0000' },
+                { id: 'solarflare', color: '#ff4500' },
+                { id: 'midas', color: '#ffbf00' },
+                { id: 'enchanted', color: '#008b8b' },
+                { id: 'phantom', color: '#31511e' },
+                { id: 'abyssal', color: '#007ba7' },
+                { id: 'celestial', color: '#002366' },
+                { id: 'cyber', color: '#4b0082' },
+                { id: 'amethyst', color: '#9966cc' },
+                { id: 'sakura', color: '#ffb7c5' },
+                { id: 'obsidian', color: '#1a1a1b' },
+                { id: 'platinum', color: '#c0c0c0' },
               ].find(p => p.id === palette)?.color || 'hsl(var(--primary))',
               boxShadow: '0 0 8px hsl(var(--primary) / 0.3)'
             }} />
             <span className="hidden md:block">
               {[
-                { id: 'crimson', name: 'Blood Moon' },
-                { id: 'sunset', name: 'Solstice Flare' },
-                { id: 'desert', name: 'Sahara Zen' },
-                { id: 'forest', name: 'Shadow Woods' },
-                { id: 'emerald', name: 'Enchanted Grove' },
-                { id: 'ocean', name: 'Abyssal Azure' },
-                { id: 'navy', name: 'Celestial Void' },
-                { id: 'indigo', name: 'Cyber Neon' },
-                { id: 'neon', name: 'Synthwave Dream' },
-                { id: 'sakura', name: 'Sakura Blooms' },
+                { id: 'bloodmoon', name: 'Blood Moon' },
+                { id: 'solarflare', name: 'Solar Flare' },
+                { id: 'midas', name: 'Midas Touch' },
+                { id: 'enchanted', name: 'Enchanted Grove' },
+                { id: 'phantom', name: 'Phantom Woods' },
+                { id: 'abyssal', name: 'Abyssal Azure' },
+                { id: 'celestial', name: 'Celestial Void' },
+                { id: 'cyber', name: 'Cyber Neon' },
+                { id: 'amethyst', name: 'Amethyst Aura' },
+                { id: 'sakura', name: 'Sakura Petal' },
+                { id: 'obsidian', name: 'Obsidian Slate' },
+                { id: 'platinum', name: 'Platinum Luxe' },
               ].find(p => p.id === palette)?.name || 'Theme'}
             </span>
             <ChevronDown size={14} style={{ transform: showPalettes ? 'rotate(180deg)' : 'rotate(0)', transition: 'transform 0.2s' }} />
           </button>
-
+...
           {showPalettes && (
             <div style={{
               position: 'absolute',
               top: '45px',
               right: 0,
-              width: '200px',
+              width: '210px',
               background: 'hsl(var(--card))',
               borderRadius: '12px',
               border: `1px solid hsl(var(--border) / 0.5)`,
               boxShadow: '0 10px 30px rgba(0,0,0,0.2)',
               padding: '8px',
               zIndex: 1100,
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '4px'
+              display: 'grid',
+              gridTemplateColumns: '1fr',
+              gap: '2px',
+              maxHeight: '400px',
+              overflowY: 'auto'
             }}>
               {[
-                { id: 'crimson', color: '#991b1b', name: 'Blood Moon' },
-                { id: 'sunset', color: '#f97316', name: 'Solstice Flare' },
-                { id: 'desert', color: '#92400e', name: 'Sahara Zen' },
-                { id: 'forest', color: '#166534', name: 'Shadow Woods' },
-                { id: 'emerald', color: '#059669', name: 'Enchanted Grove' },
-                { id: 'ocean', color: '#2563eb', name: 'Abyssal Azure' },
-                { id: 'navy', color: '#1e3a8a', name: 'Celestial Void' },
-                { id: 'indigo', color: '#4f46e5', name: 'Cyber Neon' },
-                { id: 'neon', color: '#9333ea', name: 'Synthwave Dream' },
-                { id: 'sakura', color: '#db2777', name: 'Sakura Blooms' },
+                { id: 'bloodmoon', color: '#af0000', name: 'Blood Moon' },
+                { id: 'solarflare', color: '#ff4500', name: 'Solar Flare' },
+                { id: 'midas', color: '#ffbf00', name: 'Midas Touch' },
+                { id: 'enchanted', color: '#008b8b', name: 'Enchanted Grove' },
+                { id: 'phantom', color: '#31511e', name: 'Phantom Woods' },
+                { id: 'abyssal', color: '#007ba7', name: 'Abyssal Azure' },
+                { id: 'celestial', color: '#002366', name: 'Celestial Void' },
+                { id: 'cyber', color: '#4b0082', name: 'Cyber Neon' },
+                { id: 'amethyst', color: '#9966cc', name: 'Amethyst Aura' },
+                { id: 'sakura', color: '#ffb7c5', name: 'Sakura Petal' },
+                { id: 'obsidian', color: '#1a1a1b', name: 'Obsidian Slate' },
+                { id: 'platinum', color: '#c0c0c0', name: 'Platinum Luxe' },
               ].map(p => (
                 <button
                   key={p.id}
@@ -229,7 +237,7 @@ const Header = () => {
                     display: 'flex',
                     alignItems: 'center',
                     gap: '12px',
-                    padding: '10px 12px',
+                    padding: '8px 12px',
                     borderRadius: '8px',
                     border: 'none',
                     background: palette === p.id ? 'hsl(var(--primary) / 0.1)' : 'transparent',
@@ -253,13 +261,15 @@ const Header = () => {
                     height: '12px',
                     borderRadius: '50%',
                     background: p.color,
-                    border: palette === p.id ? '2px solid hsl(var(--foreground))' : 'none'
+                    border: palette === p.id ? '2px solid hsl(var(--foreground))' : 'none',
+                    flexShrink: 0
                   }} />
-                  {p.name}
+                  <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</span>
                 </button>
               ))}
             </div>
           )}
+
         </div>
 
         <div ref={notificationRef} style={{ position: 'relative' }}>

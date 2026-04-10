@@ -65,7 +65,7 @@ function App() {
   // Global theme initialization - ensures even the login page is dark/styled correctly
   useEffect(() => {
     const mode = localStorage.getItem("theme-mode") || "dark";
-    const palette = localStorage.getItem("theme-palette") || "indigo";
+    const palette = localStorage.getItem("theme-palette") || "bloodmoon";
     document.documentElement.setAttribute("data-mode", mode);
     document.documentElement.setAttribute("data-palette", palette);
     

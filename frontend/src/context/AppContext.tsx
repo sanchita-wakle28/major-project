@@ -91,7 +91,7 @@ export const AppProvider = ({ children }: AppProviderProps) => {
     localStorage.setItem("theme-mode", "dark");
     return "dark";
   });
-  const [palette, setPalette] = useState(() => localStorage.getItem("theme-palette") || "indigo");
+  const [palette, setPalette] = useState(() => localStorage.getItem("theme-palette") || "bloodmoon");
 
   useEffect(() => {
     localStorage.setItem("theme-mode", theme);
