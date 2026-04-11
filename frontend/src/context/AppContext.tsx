@@ -250,11 +250,17 @@ export const AppProvider = ({ children }: AppProviderProps) => {
     localStorage.setItem("user-notifications", JSON.stringify(notifications));
   }, [notifications]);
 
+  const lastSoundTime = useRef<number>(0);
   const playNotificationSound = () => {
     try {
+      // Prevent static-ish noise by debouncing rapid notification sounds
+      const now = Date.now();
+      if (now - lastSoundTime.current < 500) return;
+      lastSoundTime.current = now;
+
       // Sophisticated subtle ting sound
       const audio = new Audio("https://assets.mixkit.co/active_storage/sfx/2358/2358-preview.mp3");
-      audio.volume = 0.4;
+      audio.volume = 0.3; // Reverted to 0.3 to prevent clipping/distortion
       audio.play().catch(e => console.log("Audio play blocked", e));
     } catch (e) {
       console.error("Failed to play notification sound", e);
@@ -295,9 +301,13 @@ export const AppProvider = ({ children }: AppProviderProps) => {
   // --- Background Polling for Messages & Forum Replies ---
   const lastProcessedMessageIds = useRef<Set<string>>(new Set());
   const lastProcessedTopicReplies = useRef<Map<string, number>>(new Map());
+  const isInitialPoll = useRef<boolean>(true);
 
   useEffect(() => {
-    if (!currentUser) return;
+    if (!currentUser) {
+      isInitialPoll.current = true;
+      return;
+    }
 
     const pollNotifications = async () => {
       try {
@@ -306,19 +316,17 @@ export const AppProvider = ({ children }: AppProviderProps) => {
         // 1. Poll Messages
         const messages = await fetchRecentMessages();
         if (Array.isArray(messages)) {
+          let newFound = false;
           messages.forEach((msg: any) => {
             if (!lastProcessedMessageIds.current.has(msg.id)) {
               lastProcessedMessageIds.current.add(msg.id);
-              // Only notify if we've already had at least one poll (prevent flood on load)
-              if (lastProcessedMessageIds.current.size > messages.length) {
+              // Only notify if NOT the very first poll since load/login
+              if (!isInitialPoll.current) {
                 addNotification(`New message from ${msg.senderEmail}`, 'message');
+                newFound = true;
               }
             }
           });
-          // Initialize IDs on first run
-          if (lastProcessedMessageIds.current.size === 0) {
-            messages.forEach((m: any) => lastProcessedMessageIds.current.add(m.id));
-          }
         }
 
         // 2. Poll Forum Replies
@@ -328,12 +336,15 @@ export const AppProvider = ({ children }: AppProviderProps) => {
             const replyCount = Array.isArray(topic.replies) ? topic.replies.length : 0;
             const lastCount = lastProcessedTopicReplies.current.get(topic.id);
             
-            if (lastCount !== undefined && replyCount > lastCount) {
+            if (!isInitialPoll.current && lastCount !== undefined && replyCount > lastCount) {
               addNotification(`New reply on your topic: ${topic.title}`, 'reply');
             }
             lastProcessedTopicReplies.current.set(topic.id, replyCount);
           });
         }
+
+        // After first successful run, we allow future notifications
+        isInitialPoll.current = false;
       } catch (err) {
         console.error("Polling failed", err);
       }
