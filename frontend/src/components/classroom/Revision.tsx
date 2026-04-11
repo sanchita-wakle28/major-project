@@ -457,7 +457,7 @@ const Revision = () => {
                       const c = doc.courseName || "Other";
                       if (!acc[c]) acc[c] = []; acc[c].push(doc); return acc;
                     }, {} as Record<string, any[]>)
-                    ).map(([course, docs]) => {
+                    ).map(([course, docs]: [string, any[]]) => {
                       const isExpanded = !!expandedCourses[course];
                       return (
                         <div key={course} style={{ marginBottom: "6px" }}>
