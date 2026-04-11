@@ -32,6 +32,15 @@ interface AppContextType {
   addNotification: (text: string, type?: 'xp' | 'classroom' | 'message' | 'reply') => void;
   markNotificationAsRead: (id: number) => void;
   clearNotifications: () => void;
+  // Background Quiz State
+  backgroundQuizStatus: {
+    isGenerating: boolean;
+    progress: number;
+    status: string;
+    courseName?: string;
+    result?: any[];
+  };
+  setBackgroundQuizStatus: (status: any) => void;
   time: number;
   setTime: React.Dispatch<React.SetStateAction<number>>;
   running: boolean;
@@ -129,6 +138,13 @@ export const AppProvider = ({ children }: AppProviderProps) => {
   const [classroomAnnouncements, setClassroomAnnouncements] = useState<Record<string, any[]>>({});
   const [isClassroomLoading, setIsClassroomLoading] = useState(false);
   const [lastSync, setLastSync] = useState<number>(0);
+  const [backgroundQuizStatus, setBackgroundQuizStatus] = useState({
+    isGenerating: false,
+    progress: 0,
+    status: "",
+    courseName: "",
+    result: undefined
+  });
   const [revisionContext, setRevisionContext] = useState<{ courseId: string; courseName: string } | null>(null);
   const [pinnedCourseIds, setPinnedCourseIds] = useState<string[]>(() => {
     try {
@@ -236,9 +252,10 @@ export const AppProvider = ({ children }: AppProviderProps) => {
 
   const playNotificationSound = () => {
     try {
-      const audio = new Audio("https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3");
-      audio.volume = 0.5;
-      audio.play().catch(e => console.log("Audio play blocked by browser", e));
+      // Sophisticated subtle ting sound
+      const audio = new Audio("https://assets.mixkit.co/active_storage/sfx/2358/2358-preview.mp3");
+      audio.volume = 0.4;
+      audio.play().catch(e => console.log("Audio play blocked", e));
     } catch (e) {
       console.error("Failed to play notification sound", e);
     }
@@ -639,6 +656,7 @@ export const AppProvider = ({ children }: AppProviderProps) => {
       currentUser, users: allUsers, leaderboard,
       showLogin, setShowLogin,
       currentUserId, setCurrentUserId: () => {},
+      backgroundQuizStatus, setBackgroundQuizStatus,
       addTask, deleteTask, toggleTaskComplete,
       completePomodoroSession, completeTaskByTitle: () => {},
       completeTaskById,

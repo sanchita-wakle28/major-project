@@ -66,25 +66,27 @@ public class AiController {
                 }
             }
             
-            // Process Drive files in parallel to prevent timeouts
+            // Process Drive files sequentially to prevent Rate Limit (403/429) errors from Google Drive API
             if (fileIds != null && !fileIds.isEmpty()) {
-                System.out.println("DEBUG: Processing " + fileIds.size() + " Drive files in parallel with shared credentials...");
+                System.out.println("DEBUG: Processing " + fileIds.size() + " Drive files sequentially...");
                 
-                // We must get the credential on the main request thread before starting background threads
                 final Credential credential = googleApiService.getCredential(request);
                 
-                List<String> driveContents = fileIds.parallelStream().map(fileId -> {
+                for (String fileId : fileIds) {
                     try {
+                        // We fetch the filename first to use proper parsers
+                        String fetchedName = googleApiService.getDriveFileName(credential, fileId);
                         byte[] bytes = googleApiService.downloadDriveFileWithCredential(credential, fileId);
-                        return aiService.extractText(bytes, "course_file.pdf");
+                        String extracted = aiService.extractText(bytes, fetchedName != null ? fetchedName : "course_file.pdf");
+                        System.out.println("DEBUG: Extracted " + (extracted!=null ? extracted.length() : 0) + " chars from Drive file: " + fetchedName);
+                        if (extracted != null && !extracted.trim().isEmpty()) {
+                            contents.add(extracted);
+                        }
                     } catch (Exception e) {
                         System.err.println("FAILED to process Drive file " + fileId + ": " + e.getMessage());
-                        return ""; // Skip failed files
+                        // skip failed file
                     }
-                }).filter(content -> content != null && !content.isEmpty())
-                  .toList();
-                
-                contents.addAll(driveContents);
+                }
             }
             
             return ResponseEntity.ok(aiService.generateAdvancedQuiz(contents, difficulty, count));

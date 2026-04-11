@@ -22,12 +22,23 @@ const Revision = () => {
     setRevisionContext,
     pinnedCourseIds,
     togglePinnedCourse,
-    activeClassroomCourses
+    activeClassroomCourses,
+    backgroundQuizStatus,
+    setBackgroundQuizStatus,
+    addNotification
   } = useAppContext();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [isGenerating, setIsGenerating] = useState(false);
   const [dynamicQuiz, setDynamicQuiz] = useState<QuizQuestion[] | null>(null);
+
+  // Sync with background result
+  useEffect(() => {
+    if (backgroundQuizStatus.result) {
+      setDynamicQuiz(backgroundQuizStatus.result);
+      // Clean up result after taking it
+      setBackgroundQuizStatus((prev: any) => ({ ...prev, result: undefined, isGenerating: false }));
+    }
+  }, [backgroundQuizStatus.result]);
   
   // Selection State
   const [selectedLocalFiles, setSelectedLocalFiles] = useState<File[]>([]);
@@ -109,46 +120,23 @@ const Revision = () => {
     }
   }, [pendingCourse, availableDocs]);
 
-  // --- NEW: Loading Status Cycle ---
-  const [statusIndex, setStatusIndex] = useState(0);
-  const statuses = [
-    "Analyzing document structure...",
-    "Extracting core concepts...",
-    "Synthesizing logical paths...",
-    "Forging academic challenges...",
-    "Optimizing knowledge retrieval...",
-    "Powering up neural networks..."
-  ];
-
-  const [generationProgress, setGenerationProgress] = useState(0);
-
   useEffect(() => {
-    if (isGenerating) {
-      // Setup status cycling
+    if (backgroundQuizStatus.isGenerating) {
+      // Background logic handled by backgroundQuizStatus
+      // but we can locally cycle statuses if needed, though better to do it once
       const statusInt = setInterval(() => {
-        setStatusIndex(prev => (prev + 1) % statuses.length);
-      }, 2000);
+        const statuses = [
+          "Analyzing structure...", "Extracting concepts...", 
+          "Synthesizing paths...", "Forging challenges...",
+          "Optimizing retrieval...", "Powering networks..."
+        ];
+        const nextIdx = (statuses.indexOf(backgroundQuizStatus.status) + 1) % statuses.length;
+        setBackgroundQuizStatus((prev: any) => ({ ...prev, status: statuses[nextIdx] }));
+      }, 3000);
 
-      // Setup simulated progress for Master Quiz
-      // 50 questions usually takes 20-30 seconds
-      setGenerationProgress(0);
-      
-      const progInt = setInterval(() => {
-        setGenerationProgress(prev => {
-          if (prev >= 95) return prev; // Stall at 95% until done
-          return prev + (prev < 30 ? 2 : prev < 70 ? 1 : 0.5);
-        });
-      }, 1000);
-
-      return () => {
-        clearInterval(statusInt);
-        clearInterval(progInt);
-      };
-    } else {
-      setStatusIndex(0);
-      setGenerationProgress(0);
+      return () => clearInterval(statusInt);
     }
-  }, [isGenerating]);
+  }, [backgroundQuizStatus.isGenerating]);
 
   // Initial sync
   useEffect(() => {
@@ -218,13 +206,16 @@ const Revision = () => {
   };
 
   const handleGenerateMasteryQuiz = async () => {
-    if (!selectedCourseId) {
-      toast.error("Please select a course first.");
-      return;
-    }
+    const course = classroomCourses.find(c => c.id === selectedCourseId);
     
-    setIsGenerating(true);
-    setDynamicQuiz(null);
+    setBackgroundQuizStatus({
+      isGenerating: true,
+      progress: 0,
+      status: "Initializing scanning...",
+      courseName: course?.name || "Selected Course",
+      result: undefined
+    });
+
     try {
       const assignments = classroomAssignments[selectedCourseId] || [];
       const announcements = classroomAnnouncements[selectedCourseId] || [];
@@ -242,28 +233,38 @@ const Revision = () => {
       collect(announcements);
       
       if (fileIds.length === 0) {
-        toast.error("No documents found in this course for a Master Quiz.");
+        toast.error("No documents found in this course.");
+        setBackgroundQuizStatus((prev: any) => ({ ...prev, isGenerating: false }));
         return;
       }
       
-      toast.info(`AI scanning ${fileIds.length} documents for your 50Q Master Quiz...`);
+      // Background Progress Simulation
+      const progInt = setInterval(() => {
+        setBackgroundQuizStatus((prev: any) => {
+          if (!prev.isGenerating || prev.progress >= 98) return prev;
+          return { ...prev, progress: prev.progress + (prev.progress < 40 ? 4 : 1) };
+        });
+      }, 800);
+
       const result = await generateAdvancedQuiz({ 
         fileIds, 
         count: 50, 
         difficulty: masterDifficulty.toLowerCase() 
       });
       
+      clearInterval(progInt);
+
       if (result && Array.isArray(result) && result.length > 0) {
-        setDynamicQuiz(result);
-        toast.success(`Success! Generated a 20-question Master Quiz.`);
+        addNotification(`Success! Your 50Q Master Quiz for ${course?.name} is ready.`, 'classroom');
+        setBackgroundQuizStatus((prev: any) => ({ ...prev, result, progress: 100, status: "Done!" }));
+        toast.success(`Generated ${result.length} questions for ${course?.name}`);
       } else {
         throw new Error("Empty quiz result");
       }
     } catch (err) {
       console.error("Mastery quiz error:", err);
       toast.error("Failed to generate Master Quiz.");
-    } finally {
-      setIsGenerating(false);
+      setBackgroundQuizStatus((prev: any) => ({ ...prev, isGenerating: false }));
     }
   };
 
@@ -273,9 +274,23 @@ const Revision = () => {
       return;
     }
 
-    setIsGenerating(true);
-    setDynamicQuiz(null);
+    setBackgroundQuizStatus({
+      isGenerating: true,
+      progress: 0,
+      status: "Processing custom materials...",
+      courseName: "Custom Session",
+      result: undefined
+    });
+
     try {
+      // Progress simulation
+      const progInt = setInterval(() => {
+        setBackgroundQuizStatus((prev: any) => {
+          if (!prev.isGenerating || prev.progress >= 95) return prev;
+          return { ...prev, progress: prev.progress + 5 };
+        });
+      }, 500);
+
       const result = await generateAdvancedQuiz({
         files: selectedLocalFiles,
         fileIds: selectedDriveFiles.map(f => f.id),
@@ -283,16 +298,19 @@ const Revision = () => {
         count: questionCount
       });
 
+      clearInterval(progInt);
+
       if (result && Array.isArray(result) && result.length > 0) {
-        setDynamicQuiz(result);
+        addNotification(`Success! Your custom quiz is ready.`, 'classroom');
+        setBackgroundQuizStatus((prev: any) => ({ ...prev, result, progress: 100, status: "Done!" }));
       } else {
-        alert("Failed to generate quiz. Try different documents or lower the question count.");
+        alert("Failed to generate quiz.");
+        setBackgroundQuizStatus((prev: any) => ({ ...prev, isGenerating: false }));
       }
     } catch (err: any) {
       console.error("Advanced quiz error:", err);
-      alert("Error: " + (err?.message || "Generation failed."));
-    } finally {
-      setIsGenerating(false);
+      alert("Error generating quiz.");
+      setBackgroundQuizStatus((prev: any) => ({ ...prev, isGenerating: false }));
     }
   };
 
@@ -427,11 +445,11 @@ const Revision = () => {
                       </button>
                     ))}
                   </div>
-                  <button onClick={handleGenerateMasteryQuiz} disabled={!selectedCourseId || isGenerating} style={{
-                    flex: 1, padding: "12px", background: isGenerating ? "var(--muted)" : "linear-gradient(135deg, var(--secondary), var(--primary))",
+                  <button onClick={handleGenerateMasteryQuiz} disabled={!selectedCourseId || backgroundQuizStatus.isGenerating} style={{
+                    flex: 1, padding: "12px", background: backgroundQuizStatus.isGenerating ? "var(--muted)" : "linear-gradient(135deg, var(--secondary), var(--primary))",
                     color: "white", border: "none", borderRadius: "10px", fontSize: "12px", fontWeight: "900", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "8px"
                   }}>
-                    {isGenerating ? <Loader2 size={14} className="animate-spin" /> : <GraduationCap size={16} />}
+                    {backgroundQuizStatus.isGenerating ? <Loader2 size={14} className="animate-spin" /> : <GraduationCap size={16} />}
                     GENERATE 50Q
                   </button>
                 </div>
@@ -530,11 +548,11 @@ const Revision = () => {
                   </div>
                 </div>
 
-                <button onClick={generateQuiz} disabled={isGenerating || (selectedLocalFiles.length === 0 && selectedDriveFiles.length === 0)} style={{
-                  width: "100%", padding: "14px", background: isGenerating ? "var(--muted)" : "linear-gradient(135deg, var(--primary), var(--secondary))",
+                <button onClick={generateQuiz} disabled={backgroundQuizStatus.isGenerating || (selectedLocalFiles.length === 0 && selectedDriveFiles.length === 0)} style={{
+                  width: "100%", padding: "14px", background: backgroundQuizStatus.isGenerating ? "var(--muted)" : "linear-gradient(135deg, var(--primary), var(--secondary))",
                   color: "white", border: "none", borderRadius: "12px", fontSize: "13px", fontWeight: "900", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", boxShadow: "0 8px 16px color-mix(in srgb, var(--primary), transparent 80%)"
                 }}>
-                  {isGenerating ? <Loader2 size={16} className="animate-spin" /> : <><Cpu size={16} /> START SESSION</>}
+                  {backgroundQuizStatus.isGenerating ? <Loader2 size={16} className="animate-spin" /> : <><Cpu size={16} /> START SESSION</>}
                 </button>
               </motion.section>
             )}
@@ -560,136 +578,45 @@ const Revision = () => {
         </div>
       </div>
 
-      {/* --- NEW: Premium AI Loading Overlay --- */}
+      {/* --- NEW: Sophisticated Background Progress Pill --- */}
       <AnimatePresence>
-        {isGenerating && (
+        {backgroundQuizStatus.isGenerating && (
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            initial={{ y: 50, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 50, opacity: 0 }}
             style={{
               position: "fixed",
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              zIndex: 9999,
-              background: "color-mix(in srgb, var(--background), transparent 30%)",
-              backdropFilter: "blur(12px)",
+              bottom: "30px",
+              right: "30px",
+              zIndex: 1000,
+              background: "var(--card)",
+              padding: "16px 20px",
+              borderRadius: "20px",
+              border: `1px solid var(--border)`,
+              boxShadow: "0 20px 40px rgba(0,0,0,0.3)",
               display: "flex",
-              flexDirection: "column",
               alignItems: "center",
-              justifyContent: "center",
-              padding: "20px",
-              textAlign: "center"
+              gap: "16px",
+              width: "300px"
             }}
           >
-            <motion.div
-              animate={{ 
-                scale: [1, 1.1, 1],
-                rotate: [0, 5, -5, 0]
-              }}
-              transition={{ 
-                duration: 4, 
-                repeat: Infinity,
-                ease: "easeInOut"
-              }}
-              style={{
-                width: "120px",
-                height: "120px",
-                background: "linear-gradient(135deg, var(--primary), var(--secondary))",
-                borderRadius: "30%",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                position: "relative",
-                boxShadow: "0 0 50px color-mix(in srgb, var(--primary), transparent 60%)",
-                marginBottom: "40px"
-              }}
-            >
-              <div style={{
-                position: "absolute",
-                top: -20,
-                right: -20,
-                color: "var(--secondary)"
-              }}>
-                <motion.div animate={{ y: [0, -10, 0], opacity: [0, 1, 0] }} transition={{ duration: 2, repeat: Infinity }}>
-                  <Sparkles size={32} />
-                </motion.div>
-              </div>
-              
-              <Brain size={60} color="white" />
-              
-              {/* Particle orbit */}
-              {[...Array(6)].map((_, i) => (
-                <motion.div
-                  key={i}
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 3 + i, repeat: Infinity, ease: "linear" }}
-                  style={{
-                    position: "absolute",
-                    width: "140px",
-                    height: "140px",
-                    border: "1px solid color-mix(in srgb, var(--border), transparent 80%)",
-                    borderRadius: "50%"
-                  }}
-                >
-                  <div style={{
-                    width: "6px",
-                    height: "6px",
-                    background: i % 2 === 0 ? "var(--primary)" : "var(--secondary)",
-                    borderRadius: "50%",
-                    position: "absolute",
-                    top: "50%",
-                    left: -3
-                  }} />
-                </motion.div>
-              ))}
-            </motion.div>
-
-            <motion.div
-              key={statusIndex}
-              initial={{ y: 20, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: -20, opacity: 0 }}
-              style={{ marginBottom: "20px" }}
-            >
-              <h2 style={{ fontSize: "28px", fontWeight: "800", color: textColor, margin: "0 0 8px 0" }}>
-                {statuses[statusIndex]}
-              </h2>
-            </motion.div>
-            
-            {/* Progress Bar */}
-            <div style={{
-              width: "100%",
-              maxWidth: "400px",
-              height: "10px",
-              background: "color-mix(in srgb, var(--border), transparent 80%)",
-              borderRadius: "5px",
-              overflow: "hidden",
-              marginBottom: "30px",
-              border: `1px solid ${uiBorder}`
-            }}>
-              <motion.div 
-                initial={{ width: 0 }}
-                animate={{ width: `${generationProgress}%` }}
-                style={{
-                  height: "100%",
-                  background: "linear-gradient(90deg, var(--primary), var(--secondary))",
-                  boxShadow: "0 0 15px var(--primary)"
-                }}
-              />
+            <div style={{ position: "relative", width: "40px", height: "40px" }}>
+               <svg style={{ transform: "rotate(-90deg)", width: "40px", height: "40px" }}>
+                  <circle cx="20" cy="20" r="18" fill="none" stroke="color-mix(in srgb, var(--primary), transparent 90%)" strokeWidth="4" />
+                  <motion.circle cx="20" cy="20" r="18" fill="none" stroke="var(--primary)" strokeWidth="4" 
+                    strokeDasharray="113"
+                    initial={{ strokeDashoffset: 113 }}
+                    animate={{ strokeDashoffset: 113 - (113 * backgroundQuizStatus.progress / 100) }}
+                  />
+               </svg>
+               <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <Brain size={16} color="var(--primary)" />
+               </div>
             </div>
-
-            <p style={{ color: subColor, fontSize: "14px", fontWeight: "500", maxWidth: "450px" }}>
-              Creating 50 high-fidelity questions requires multi-layer semantic scanning of all course materials. Please stay on this screen.
-            </p>
-
-            <div style={{ marginTop: "40px", display: "flex", gap: "10px" }}>
-              <Cpu size={20} color="var(--primary)" className="spin-animation" style={{ animation: "spin 3s linear infinite" }} />
-              <span style={{ fontSize: "14px", fontWeight: "700", opacity: 0.6, letterSpacing: "2px", textTransform: "uppercase" }}>
-                Processing {generationProgress}% Complete
-              </span>
+            <div style={{ flex: 1, minWidth: 0 }}>
+               <h4 style={{ margin: 0, fontSize: "14px", fontWeight: "800", color: textColor, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{backgroundQuizStatus.courseName}</h4>
+               <p style={{ margin: 0, fontSize: "11px", color: subColor, fontWeight: "600" }}>{backgroundQuizStatus.status} {backgroundQuizStatus.progress}%</p>
             </div>
           </motion.div>
         )}

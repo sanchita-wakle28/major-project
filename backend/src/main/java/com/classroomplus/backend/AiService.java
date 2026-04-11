@@ -23,15 +23,41 @@ import java.util.HashMap;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @Service
 public class AiService {
 
     @Value("${gemini.api.key:AIzaSyBWSAr_M2NBgaF04VScnnIrLrKzi-GY64A}")
-    private String geminiApiKey;
+    private String geminiApiKeys;
 
     @Value("${gemini.api.url:https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent}")
     private String geminiApiUrl;
+
+    // Thread-safe Knowledge Cache and Key Rotator
+    private static final Map<String, String> knowledgeCache = new ConcurrentHashMap<>();
+    private static final AtomicInteger keyIndex = new AtomicInteger(0);
+
+    private String getNextApiKey() {
+        if (geminiApiKeys == null || geminiApiKeys.trim().isEmpty()) return "";
+        String[] keys = geminiApiKeys.split(",");
+        int index = keyIndex.get() % keys.length;
+        return keys[index].trim();
+    }
+
+    private void rotateKey() {
+        if (geminiApiKeys != null && geminiApiKeys.contains(",")) {
+            int newIndex = keyIndex.incrementAndGet();
+            String[] keys = geminiApiKeys.split(",");
+            String nextKey = keys[newIndex % keys.length].trim();
+            // Mask key for security but show last 4 chars
+            String maskedKey = nextKey.length() > 4 ? "..." + nextKey.substring(nextKey.length() - 4) : "***";
+            System.out.println("QUOTA PROTECTION: Rotating to next API key (New Index: " + newIndex % keys.length + ", Key: " + maskedKey + ")");
+        } else {
+            System.out.println("QUOTA WARNING: Rotation triggered but only one API key is configured.");
+        }
+    }
 
     public String generateQuizFromFile(MultipartFile file) throws Exception {
         return generateQuizFromBytes(file.getBytes(), file.getOriginalFilename());
@@ -73,32 +99,42 @@ public class AiService {
         else if (finalContent.length() > 4000) numChunks = 2;
         
         int chunkSize = (int) Math.ceil((double) finalContent.length() / numChunks);
-        int questionsPerChunk = Math.max(1, count / numChunks);
+        int baseQuestionsPerChunk = count / numChunks;
+        int remainder = count % numChunks;
 
-        System.out.println("QUADRANT GEN: Launching 4 parallel AI requests for " + finalContent.length() + " chars...");
+        System.out.println("STABILITY MODE: Launching sequential AI requests for " + finalContent.length() + " chars...");
 
-        List<CompletableFuture<String>> futures = new ArrayList<>();
+        List<String> results = new ArrayList<>();
         for (int i = 0; i < numChunks; i++) {
             int start = i * chunkSize;
             int end = Math.min(start + chunkSize, finalContent.length());
             if (start >= end) continue;
 
+            // Distribute the remainder questions (+1 to the first 'remainder' chunks)
+            int currentChunkCount = baseQuestionsPerChunk + (i < remainder ? 1 : 0);
+            if (currentChunkCount <= 0) continue;
+
             final String chunkText = finalContent.substring(start, end);
             final String prompt = String.format(
-                "Generate exactly %d MCQ quiz questions at '%s' difficulty level based on this SPECIFIC segment of course content. " +
+                "Generate EXACTLY %d (no more, no less) MCQ quiz questions at '%s' difficulty level based on this SPECIFIC segment of course content. " +
+                "CRITICAL: You MUST return exactly %d questions in the result array. " +
                 "Return RAW JSON ONLY. Format: [{\"question\": \"...\", \"options\": [\"...\"], \"correct\": index}].",
-                questionsPerChunk, difficulty
+                currentChunkCount, difficulty, currentChunkCount
             );
 
-            futures.add(CompletableFuture.supplyAsync(() -> executeGeminiCall(chunkText, prompt, "quiz")));
+            // Sequential Politeness Delay to stay under 15 RPM
+            if (i > 0) {
+                try {
+                    System.out.println("QUOTA PACING: Waiting 1.5s before next segment...");
+                    Thread.sleep(1500);
+                } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+            }
+
+            results.add(executeGeminiCall(chunkText, prompt, "quiz"));
         }
 
-        // Wait for all quadrants to finish
-        CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
-
         // Assemble the Master Quiz
-        List<String> allResults = futures.stream()
-                .map(f -> f.join())
+        List<String> allResults = results.stream()
                 .filter(res -> res != null && res.startsWith("["))
                 .collect(Collectors.toList());
 
@@ -134,7 +170,7 @@ public class AiService {
                      PDDocument document = Loader.loadPDF(buffer)) {
                     return new PDFTextStripper().getText(document);
                 }
-            } else if (name.endsWith(".docx")) {
+            } else if (name.endsWith(".docx") || (bytes.length > 4 && bytes[0] == 0x50 && bytes[1] == 0x4B && bytes[2] == 0x03 && bytes[3] == 0x04)) {
                 try (InputStream is = new ByteArrayInputStream(bytes);
                      XWPFDocument document = new XWPFDocument(is);
                      XWPFWordExtractor extractor = new XWPFWordExtractor(document)) {
@@ -151,7 +187,8 @@ public class AiService {
 
     private String callGemini(String text, String mode) {
         String systemPrompt = "quiz".equals(mode) ? 
-            "Generate exactly 5 MCQ quiz questions in RAW JSON format ONLY. Do NOT include markdown code blocks like ```json. " +
+            "Generate EXACTLY 5 (five) MCQ quiz questions based on the provided text. No more, no less. " +
+            "Return RAW JSON ONLY. Do NOT include markdown code blocks like ```json. " +
             "Format: [{\"question\": \"...\", \"options\": [\"...\"], \"correct\": index}]." :
             "Simplify this text for a 12-year old.";
         return executeGeminiCall(text, systemPrompt, mode);
@@ -162,20 +199,32 @@ public class AiService {
         String currentText = text;
         
         for (int attempt = 1; attempt <= maxRetries; attempt++) {
+            // Check cache first using prompt + text hash
+            String cacheKey = (systemPrompt + text).hashCode() + "";
+            if (knowledgeCache.containsKey(cacheKey)) {
+                System.out.println("KNOWLEDGE CACHE HIT: Reusing previous AI response.");
+                return knowledgeCache.get(cacheKey);
+            }
+
             try {
-                return performGeminiRequest(currentText, systemPrompt, mode);
+                String response = performGeminiRequest(currentText, systemPrompt, mode);
+                knowledgeCache.put(cacheKey, response); // Store successful result
+                return response;
             } catch (Exception e) {
                 String errorMsg = e.getMessage() != null ? e.getMessage() : "";
                 boolean isServiceUnavailable = errorMsg.contains("503") || errorMsg.contains("Service Unavailable") || errorMsg.contains("high demand");
                 boolean isRateLimited = errorMsg.contains("429") || errorMsg.contains("Quota exceeded") || errorMsg.contains("Too Many Requests");
                 
                 if ((isServiceUnavailable || isRateLimited) && attempt < maxRetries) {
-                    int waitSec = isRateLimited ? (attempt * 5) : (attempt * 2);
-                    System.err.println("Gemini API Error (" + (isRateLimited ? "429 Rate Limit" : "503 Busy") + "). Attempt " + attempt + " failed. Retrying in " + waitSec + "s...");
+                    if (isRateLimited) {
+                        rotateKey(); // Switch key before starting the wait
+                    }
+                    
+                    // Exponential Backoff: (attempt^2 * 4s) -> 4s, 16s, 36s...
+                    long waitSec = isRateLimited ? (long) Math.pow(attempt, 2) * 4 : (long) attempt * 2;
+                    System.err.println("Gemini API Error (" + (isRateLimited ? "429 Rate Limit" : "503 Busy") + "). Attempt " + attempt + " failed. Backing off for " + waitSec + "s...");
                     try { 
                         Thread.sleep(waitSec * 1000); 
-                        // If rate limited, don't reduce context yet, just wait.
-                        // If 503, reduce context on attempt 2+
                         if (isServiceUnavailable && attempt >= 2 && currentText.length() > 2000) {
                             currentText = currentText.substring(0, currentText.length() / 2);
                             System.out.println("RETRY STRATEGY: Reducing text context by 50% to bypass 503 limits.");
@@ -185,9 +234,9 @@ public class AiService {
                     System.err.println("Gemini API Final Error: " + errorMsg);
                     if ("quiz".equals(mode)) {
                         String userMsg = isRateLimited ? 
-                            "API Quota Exceeded (20 per day). Please wait about 30 seconds before trying again, or try tomorrow." :
+                            "System is currently under high load (AI Quota Threshold reached). Please try again in a few moments or use manual revision mode." :
                             errorMsg.replace("\"", "'");
-                        return "[{\"question\": \"AI Error: " + userMsg + "\", \"options\": [\"Retry\", \"Wait\", \"Check Key\", \"Skip\"], \"correct\": 0}]";
+                        return "[{\"question\": \"Notice: " + userMsg + "\", \"options\": [\"Retry in 60s\", \"Start Manual Session\", \"Check Documents\", \"Continue\"], \"correct\": 0}]";
                     }
                     return "Error: " + errorMsg;
                 }
@@ -198,7 +247,7 @@ public class AiService {
 
     private String performGeminiRequest(String text, String systemPrompt, String mode) throws Exception {
         RestTemplate restTemplate = new RestTemplate();
-        String url = geminiApiUrl + "?key=" + geminiApiKey;
+        String url = geminiApiUrl + "?key=" + getNextApiKey();
 
         Map<String, Object> requestBody = new HashMap<>();
         Map<String, Object> parts = new HashMap<>();

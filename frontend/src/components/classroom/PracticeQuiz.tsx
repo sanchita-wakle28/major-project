@@ -98,6 +98,7 @@ const PracticeQuiz = ({
   const { theme, classroomCourses, classroomAssignments, classroomAnnouncements } = useAppContext();
   
   const [dynamicQuestions, setDynamicQuestions] = useState<QuizQuestion[] | null>(externalDynamic || null);
+  const [savedQuizzes, setSavedQuizzes] = useState<{ topic: string; questions: QuizQuestion[] }[]>([]);
   const [selectedCourseId, setSelectedCourseId] = useState<string>('');
   const [isGenerating, setIsGenerating] = useState(false);
   const [quizIndex, setQuizIndex] = useState(0);
@@ -107,6 +108,16 @@ const PracticeQuiz = ({
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
+
+  // Load saved AI quizzes on mount
+  useEffect(() => {
+    const saved = localStorage.getItem('ClassroomPlus_SavedQuizzes');
+    if (saved) {
+      try {
+        setSavedQuizzes(JSON.parse(saved));
+      } catch (e) { console.error("Failed to load saved quizzes", e); }
+    }
+  }, []);
 
   // Timer Effect
   useEffect(() => {
@@ -127,10 +138,21 @@ const PracticeQuiz = ({
     return `${min}:${sec.toString().padStart(2, '0')}`;
   };
 
-  // Sync with external dynamic questions if provided
+  // Sync with external dynamic questions and save them
   useEffect(() => {
-    if (externalDynamic) {
+    if (externalDynamic && externalDynamic.length > 0) {
       setDynamicQuestions(externalDynamic);
+      
+      // Save this new quiz to history if it's not already the first one saved
+      const topic = `AI Quiz ${new Date().toLocaleDateString()} (${externalDynamic.length}Q)`;
+      setSavedQuizzes(prev => {
+        // Prevent duplicates of the same exact first question
+        if (prev.length > 0 && prev[0].questions[0].question === externalDynamic[0].question) return prev;
+        
+        const updated = [{ topic, questions: externalDynamic }, ...prev].slice(0, 5); // Keep last 5
+        localStorage.setItem('ClassroomPlus_SavedQuizzes', JSON.stringify(updated));
+        return updated;
+      });
     }
   }, [externalDynamic]);
 
@@ -153,7 +175,13 @@ const PracticeQuiz = ({
     }
   }, [dynamicQuestions]);
 
-  const quizzesToUse = dynamicQuestions ? [{ topic: 'AI Generated Quiz', questions: dynamicQuestions }] : SAMPLE_QUIZZES;
+  const quizzesToUse = [
+    ...(dynamicQuestions && (!savedQuizzes.length || dynamicQuestions !== savedQuizzes[0].questions) 
+        ? [{ topic: 'Active Session', questions: dynamicQuestions }] 
+        : []),
+    ...savedQuizzes,
+    ...SAMPLE_QUIZZES
+  ];
   const quiz = quizzesToUse[quizIndex % quizzesToUse.length];
   const question = quiz.questions[currentQ] || quiz.questions[0];
   const total = quiz.questions.length;
@@ -168,6 +196,11 @@ const PracticeQuiz = ({
     setSelected(idx);
     setAnswered(true);
     if (idx === question.correct) setScore(s => s + 1);
+    // Ensure visibility of the next button
+    setTimeout(() => {
+      const btn = document.getElementById('quiz-next-btn');
+      if (btn) btn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 150);
   };
 
   const handleNext = () => {
@@ -346,9 +379,9 @@ const PracticeQuiz = ({
             padding: '4px 8px',
             color: textColor,
             fontSize: '12px',
-            cursor: dynamicQuestions ? 'not-allowed' : 'pointer',
+            cursor: 'pointer',
             outline: 'none',
-            opacity: dynamicQuestions ? 0.7 : 1
+            opacity: 1
           }}
         >
           {quizzesToUse.map((q, i) => (
@@ -391,14 +424,15 @@ const PracticeQuiz = ({
           </div>
 
           {/* Question */}
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', margin: '30px 0' }}>
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', margin: '15px 0' }}>
             <h3 style={{ 
-              fontSize: '22px', 
+              fontSize: '18px', 
               fontWeight: '800', 
               color: textColor, 
               lineHeight: '1.4',
-              marginBottom: '24px'
+              marginBottom: '16px'
             }}>
+              <span style={{ color: 'var(--primary)', marginRight: '10px' }}>{currentQ + 1}.</span>
               {question.question}
             </h3>
 
@@ -428,38 +462,39 @@ const PracticeQuiz = ({
                     onClick={() => handleAnswer(i)}
                     style={{
                       width: '100%',
-                      padding: '20px 24px',
-                      borderRadius: '16px',
+                      padding: '12px 18px',
+                      borderRadius: '12px',
                       border: `2px solid ${bColor}`,
                       background: bgColor,
                       textAlign: 'left',
-                      fontSize: '16px',
+                      fontSize: '14px',
                       fontWeight: '600',
                       color: textColor,
                       cursor: answered ? 'default' : 'pointer',
                       transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
                       display: 'flex',
                       alignItems: 'center',
-                      gap: '12px'
+                      gap: '10px'
                     }}
                   >
                     <div style={{ 
-                      width: '28px', 
-                      height: '28px', 
+                      width: '24px', 
+                      height: '24px', 
                       borderRadius: '50%', 
                       background: 'white', 
                       display: 'flex', 
                       alignItems: 'center', 
                       justifyContent: 'center',
-                      fontSize: '13px',
+                      fontSize: '12px',
                       fontWeight: '800',
                       color: 'var(--secondary)',
-                      boxShadow: '0 2px 5px rgba(0,0,0,0.05)'
+                      boxShadow: '0 2px 5px rgba(0,0,0,0.05)',
+                      flexShrink: 0
                     }}>
                       {String.fromCharCode(65 + i)}
                     </div>
                     <span style={{ flex: 1 }}>{opt}</span>
-                    {answered && isSelected && (isCorrect ? <CheckCircle size={22} color="var(--primary)" /> : <XCircle size={22} color="var(--destructive)" />)}
+                    {answered && isSelected && (isCorrect ? <CheckCircle size={18} color="var(--primary)" /> : <XCircle size={18} color="var(--destructive)" />)}
                   </button>
                 );
               })}
@@ -469,22 +504,24 @@ const PracticeQuiz = ({
           {/* Next button */}
           {answered && (
             <button
+              id="quiz-next-btn"
               onClick={handleNext}
               style={{
-                padding: '16px',
+                padding: '14px',
                 background: 'linear-gradient(135deg, var(--primary), var(--secondary))',
                 color: 'white',
-                borderRadius: '16px',
-                fontSize: '16px',
-                fontWeight: '700',
+                borderRadius: '12px',
+                fontSize: '15px',
+                fontWeight: '800',
                 cursor: 'pointer',
                 transition: 'all 0.2s',
-                border: 'none'
+                border: 'none',
+                boxShadow: '0 10px 20px color-mix(in srgb, var(--primary), transparent 80%)'
               }}
-              onMouseEnter={e => e.currentTarget.style.transform = 'scale(1.02)'}
-              onMouseLeave={e => e.currentTarget.style.transform = 'scale(1)'}
+              onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-2px)'}
+              onMouseLeave={e => e.currentTarget.style.transform = 'translateY(0)'}
             >
-              {currentQ + 1 < total ? 'Next Question →' : 'See Results'}
+              {currentQ + 1 < total ? 'Continue Challenge →' : 'See Mastery Analysis'}
             </button>
           )}
         </>

@@ -323,6 +323,23 @@ public class GoogleApiService {
         }
     }
 
+    public String getDriveFileName(Credential credential, String fileId) {
+        try {
+            if (credential == null) return null;
+            Drive drive = new Drive.Builder(
+                    GoogleNetHttpTransport.newTrustedTransport(),
+                    JSON_FACTORY,
+                    credential)
+                    .setApplicationName(APPLICATION_NAME)
+                    .build();
+            File fileMetadata = drive.files().get(fileId).execute();
+            return fileMetadata.getName();
+        } catch (Exception e) {
+            System.err.println("Could not fetch file name for " + fileId + ": " + e.getMessage());
+            return null;
+        }
+    }
+
     public byte[] downloadDriveFile(HttpServletRequest request, String fileId) throws Exception {
         return downloadDriveFileWithCredential(getCredential(request), fileId);
     }

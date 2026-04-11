@@ -49,6 +49,7 @@ const Assignments = () => {
   const [showQA, setShowQA] = useState(false);
   const [showQuiz, setShowQuiz] = useState(false);
   const [isGeneratingQuiz, setIsGeneratingQuiz] = useState(false);
+  const [quizProgress, setQuizProgress] = useState(0);
   const [quickQuizData, setQuickQuizData] = useState<any[] | null>(null);
 
   // Initial sync
@@ -119,7 +120,16 @@ const Assignments = () => {
     setActiveOverlayId(courseId);
     setQuickQuizData(null);
     setIsGeneratingQuiz(true);
+    setQuizProgress(0);
     setShowQuiz(true);
+
+    // Progress simulation
+    const progInt = setInterval(() => {
+      setQuizProgress(prev => {
+        if (prev >= 98) return prev;
+        return prev + (prev < 40 ? 5 : prev < 80 ? 2 : 0.5);
+      });
+    }, 400);
 
     try {
       const fileIds = files.map((f: any) => {
@@ -137,6 +147,9 @@ const Assignments = () => {
         count: 10
       });
 
+      clearInterval(progInt);
+      setQuizProgress(100);
+
       if (result && Array.isArray(result) && result.length > 0) {
         setQuickQuizData(result);
       } else {
@@ -144,6 +157,7 @@ const Assignments = () => {
         setShowQuiz(false);
       }
     } catch (err) {
+      clearInterval(progInt);
       console.error("Quick quiz error:", err);
       toast.error("Generation failed.");
       setShowQuiz(false);
@@ -667,22 +681,53 @@ const Assignments = () => {
               {/* Content */}
               <div style={{ flex: 1, overflowY: "auto", position: "relative" }}>
                 {isGeneratingQuiz ? (
-                  <div style={{ height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "20px" }}>
+                  <div style={{ height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "24px", padding: "40px" }}>
                     <div style={{
-                      width: "80px",
-                      height: "80px",
+                      width: "100px",
+                      height: "100px",
                       background: "linear-gradient(135deg, var(--primary), var(--secondary))",
-                      borderRadius: "24px",
+                      borderRadius: "30%",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      boxShadow: "0 0 40px color-mix(in srgb, var(--primary), transparent 70%)"
+                      boxShadow: "0 0 40px color-mix(in srgb, var(--primary), transparent 70%)",
+                      position: "relative"
                     }}>
-                      <Brain size={40} color="white" className="spin-animation" style={{ animation: "spin 3s linear infinite" }} />
+                      <Brain size={50} color="white" className="spin-animation" style={{ animation: "spin 5s linear infinite" }} />
+                      <motion.div 
+                        animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.6, 0.3] }}
+                        transition={{ duration: 2, repeat: Infinity }}
+                        style={{ position: "absolute", inset: "-10px", border: "2px solid var(--primary)", borderRadius: "35%" }}
+                      />
                     </div>
-                    <div style={{ textAlign: "center" }}>
-                      <h4 style={{ fontSize: "20px", fontWeight: "800", margin: "0 0 8px 0" }}>Synthesizing Quiz...</h4>
-                      <p style={{ color: subColor, fontSize: "14px", maxWidth: "300px" }}>Analyzing materials from {coursesMap[activeOverlayId]} to create your tailored session.</p>
+                    <div style={{ textAlign: "center", width: "100%", maxWidth: "400px" }}>
+                      <h4 style={{ fontSize: "22px", fontWeight: "900", margin: "0 0 12px 0", letterSpacing: "-0.5px" }}>Synthesizing Knowledge...</h4>
+                      
+                      {/* Real Progress Bar */}
+                      <div style={{
+                        width: "100%",
+                        height: "8px",
+                        background: "color-mix(in srgb, var(--border), transparent 80%)",
+                        borderRadius: "4px",
+                        overflow: "hidden",
+                        marginBottom: "16px",
+                        border: `1px solid color-mix(in srgb, var(--border), transparent 50%)`
+                      }}>
+                        <motion.div 
+                          initial={{ width: 0 }}
+                          animate={{ width: `${quizProgress}%` }}
+                          style={{
+                            height: "100%",
+                            background: "linear-gradient(90deg, var(--primary), var(--secondary))",
+                            boxShadow: "0 0 10px var(--primary)"
+                          }}
+                        />
+                      </div>
+                      
+                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: "12px", fontWeight: "700", opacity: 0.6 }}>
+                        <span style={{ textTransform: "uppercase", letterSpacing: "1px" }}>AI Parsing Documents</span>
+                        <span>{Math.round(quizProgress)}%</span>
+                      </div>
                     </div>
                   </div>
                 ) : quickQuizData ? (

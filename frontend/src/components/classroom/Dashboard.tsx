@@ -3,7 +3,9 @@ import { useAppContext } from "../../context/AppContext";
 import { ExamCountdown } from "./ExamCountdown";
 import QuickRevisionNotes from "./AIRevisionAssistant";
 import PracticeQuiz from "./PracticeQuiz";
-import { Trash2, CheckCircle2, Circle, Calendar, RefreshCw, Clock, ShieldCheck, AlertTriangle } from "lucide-react";
+import RevisionQAHistory from "./RevisionQAHistory";
+import RevisionQA from "./RevisionQA";
+import { Trash2, CheckCircle2, Circle, Calendar, RefreshCw, Clock, ShieldCheck, AlertTriangle, Brain } from "lucide-react";
 import { fetchCourses, fetchAssignments, fetchAnnouncements } from "../../services/backendApi";
 import { getAcademicYearBounds } from "../../lib/dateUtils";
 import { toast } from "sonner";
@@ -96,6 +98,8 @@ const Dashboard = () => {
   const [isExam, setIsExam] = useState(false);
   const [syncingClassroom, setSyncingClassroom] = useState(false);
   const [newsItems, setNewsItems] = useState<string[]>([]);
+  const [showQA, setShowQA] = useState(false);
+  const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
 
   // Fetch latest announcements and assignments for scrolling banner (last 5 days)
   useEffect(() => {
@@ -617,6 +621,7 @@ const Dashboard = () => {
               )}
             </div>
           </div>
+          <QuickRevisionNotes />
         </div>
 
         {/* Right Column: Sidebar Stats & Assistant (4/12) */}
@@ -629,7 +634,15 @@ const Dashboard = () => {
 
           {/* 2. AI Assistant & Quick Notes */}
           <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
-            <QuickRevisionNotes />
+            <div style={{ background: bg, backdropFilter: "blur(20px)", borderRadius: "24px", padding: "24px", border: `1px solid ${border}`, boxShadow: "0 10px 30px rgba(0,0,0,0.03)" }}>
+              <h4 style={{ margin: "0 0 16px 0", fontSize: "16px", fontWeight: "900", color: textColor, display: "flex", alignItems: "center", gap: "10px" }}>
+                <Brain size={18} style={{ color: "var(--primary)" }} /> Knowledge Forge
+              </h4>
+              <RevisionQAHistory 
+                onOpenSession={(id) => { setActiveSessionId(id); setShowQA(true); }}
+                onNewChat={() => { setActiveSessionId(Date.now().toString()); setShowQA(true); }}
+              />
+            </div>
             <PracticeQuiz />
           </div>
 
@@ -654,9 +667,15 @@ const Dashboard = () => {
           </div>
           
         </div>
-      </div>
     </div>
-
+      <RevisionQA 
+        isOpen={showQA} 
+        onClose={() => setShowQA(false)} 
+        activeSessionId={activeSessionId}
+        files={[]}
+        fileIds={[]}
+      />
+    </div>
   );
 };
 
