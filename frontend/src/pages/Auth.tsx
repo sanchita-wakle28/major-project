@@ -186,8 +186,8 @@ useEffect(() => {
             width: "80px",
             height: "80px",
             borderRadius: "24px",
-            background: "linear-gradient(135deg, hsl(var(--primary) / 0.2), hsl(var(--secondary) / 0.2))",
-            border: "1px solid hsl(var(--primary) / 0.3)",
+            background: "linear-gradient(135deg, color-mix(in srgb, var(--primary), transparent 80%), color-mix(in srgb, var(--secondary), transparent 80%))",
+            border: "1px solid color-mix(in srgb, var(--primary), transparent 70%)",
             marginBottom: "20px",
             boxShadow: "0 10px 30px rgba(0,0,0,0.2)"
           }}>
@@ -196,32 +196,32 @@ useEffect(() => {
           <h1 style={{
             fontSize: "36px",
             fontWeight: "900",
-            background: "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))",
+            background: "linear-gradient(135deg, var(--primary), var(--secondary))",
             WebkitBackgroundClip: "text",
             WebkitTextFillColor: "transparent",
             margin: "0 0 8px 0",
             letterSpacing: "-0.04em"
           }}>Classroom+</h1>
-          <p style={{ fontSize: "16px", color: "hsl(var(--muted-foreground))", margin: 0, fontWeight: "600" }}>
+          <p style={{ fontSize: "16px", color: "var(--muted-foreground)", margin: 0, fontWeight: "600" }}>
             An Interactive Student Hub for Google Classroom
           </p>
         </div>
 
         {/* Card */}
         <div style={{
-          background: "hsl(var(--card) / 0.7)",
+          background: "color-mix(in srgb, var(--card), transparent 30%)",
           backdropFilter: "blur(16px)",
-          border: "1px solid hsl(var(--border) / 0.5)",
+          border: "1px solid color-mix(in srgb, var(--border), transparent 50%)",
           borderRadius: "32px",
           padding: "40px",
           boxShadow: "0 40px 100px rgba(0,0,0,0.3)"
         }}>
           {step === "choose" ? (
             <>
-              <h2 style={{ color: "hsl(var(--foreground))", fontWeight: "800", fontSize: "24px", marginBottom: "12px", textAlign: "center", letterSpacing: "-0.02em" }}>
+              <h2 style={{ color: "var(--foreground)", fontWeight: "800", fontSize: "24px", marginBottom: "12px", textAlign: "center", letterSpacing: "-0.02em" }}>
                 Welcome to Classroom+
               </h2>
-              <p style={{ color: "hsl(var(--muted-foreground))", fontSize: "15px", textAlign: "center", marginBottom: "32px", fontWeight: "500" }}>
+              <p style={{ color: "var(--muted-foreground)", fontSize: "15px", textAlign: "center", marginBottom: "32px", fontWeight: "500" }}>
                 Interactive Peer Study Hub & AI Quiz Tool
               </p>
 
@@ -233,9 +233,9 @@ useEffect(() => {
                   width: "100%",
                   padding: "18px",
                   borderRadius: "16px",
-                  border: "1px solid hsl(var(--border))",
-                  background: "hsl(var(--background) / 0.5)",
-                  color: "hsl(var(--foreground))",
+                  border: "1px solid var(--border)",
+                  background: "color-mix(in srgb, var(--background), transparent 50%)",
+                  color: "var(--foreground)",
                   fontSize: "16px",
                   fontWeight: "700",
                   cursor: "pointer",
@@ -246,8 +246,8 @@ useEffect(() => {
                   transition: "all 0.3s",
                   boxShadow: "0 4px 12px rgba(0,0,0,0.1)"
                 }}
-                onMouseEnter={e => { e.currentTarget.style.background = "hsl(var(--muted) / 0.2)"; e.currentTarget.style.borderColor = "hsl(var(--primary))"; e.currentTarget.style.transform = "translateY(-2px)"; }}
-                onMouseLeave={e => { e.currentTarget.style.background = "hsl(var(--background) / 0.5)"; e.currentTarget.style.borderColor = "hsl(var(--border))"; e.currentTarget.style.transform = "translateY(0)"; }}
+                onMouseEnter={e => { e.currentTarget.style.background = "color-mix(in srgb, var(--muted), transparent 80%)"; e.currentTarget.style.borderColor = "var(--primary)"; e.currentTarget.style.transform = "translateY(-2px)"; }}
+                onMouseLeave={e => { e.currentTarget.style.background = "color-mix(in srgb, var(--background), transparent 50%)"; e.currentTarget.style.borderColor = "var(--border)"; e.currentTarget.style.transform = "translateY(0)"; }}
               >
                 <svg width="22" height="22" viewBox="0 0 48 48">
                   <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.1 29.3 35 24 35c-6.1 0-11-4.9-11-11s4.9-11 11-11c2.8 0 5.3 1 7.2 2.7l5.7-5.7C33.5 6.5 29.1 4.5 24 4.5 12.7 4.5 3.5 13.7 3.5 25S12.7 45.5 24 45.5c11 0 20-8 20-20 0-1.3-.1-2.5-.4-5z"/>
@@ -258,7 +258,7 @@ useEffect(() => {
                 Continue with Google
               </button>
 
-              <p style={{ textAlign: "center", fontSize: "12px", color: "hsl(var(--muted-foreground))", marginTop: "24px", opacity: 0.8 }}>
+              <p style={{ textAlign: "center", fontSize: "12px", color: "var(--muted-foreground)", marginTop: "24px", opacity: 0.8 }}>
                 Your Google account connects Classroom+ to your Google Classroom data
               </p>
             </>
@@ -267,16 +267,16 @@ useEffect(() => {
             <>
               <div style={{ textAlign: "center", marginBottom: "24px" }}>
                 <div style={{ fontSize: "48px", marginBottom: "12px" }}>🎉</div>
-                <h2 style={{ color: "hsl(var(--foreground))", fontWeight: "800", fontSize: "24px", marginBottom: "8px" }}>
+                <h2 style={{ color: "var(--foreground)", fontWeight: "800", fontSize: "24px", marginBottom: "8px" }}>
                   Google Connected!
                 </h2>
-                <p style={{ color: "hsl(var(--muted-foreground))", fontSize: "15px", fontWeight: "500" }}>
+                <p style={{ color: "var(--muted-foreground)", fontSize: "15px", fontWeight: "500" }}>
                   Confirm your username to complete setup
                 </p>
               </div>
 
               <div style={{ marginBottom: "20px" }}>
-                <label style={{ display: "block", fontSize: "14px", fontWeight: "700", color: "hsl(var(--foreground))", marginBottom: "8px" }}>
+                <label style={{ display: "block", fontSize: "14px", fontWeight: "700", color: "var(--foreground)", marginBottom: "8px" }}>
                   Username (visible on Scoreboard)
                 </label>
                 <input
@@ -287,9 +287,9 @@ useEffect(() => {
                     width: "100%",
                     padding: "16px",
                     borderRadius: "14px",
-                    border: usernameError ? "2px solid hsl(var(--destructive))" : "1px solid hsl(var(--border))",
-                    background: "hsl(var(--background) / 0.5)",
-                    color: "hsl(var(--foreground))",
+                    border: usernameError ? "2px solid var(--destructive)" : "1px solid var(--border)",
+                    background: "color-mix(in srgb, var(--background), transparent 50%)",
+                    color: "var(--foreground)",
                     fontSize: "16px",
                     outline: "none",
                     boxSizing: "border-box",
@@ -298,10 +298,10 @@ useEffect(() => {
                   }}
                 />
                 {usernameError && (
-                  <p style={{ color: "hsl(var(--destructive))", fontSize: "13px", marginTop: "6px", fontWeight: "600" }}>{usernameError}</p>
+                  <p style={{ color: "var(--destructive)", fontSize: "13px", marginTop: "6px", fontWeight: "600" }}>{usernameError}</p>
                 )}
                 {username.length >= 3 && !usernameError && (
-                  <p style={{ color: "hsl(var(--secondary))", fontSize: "13px", marginTop: "6px", fontWeight: "600" }}>✓ Username available!</p>
+                  <p style={{ color: "var(--secondary)", fontSize: "13px", marginTop: "6px", fontWeight: "600" }}>✓ Username available!</p>
                 )}
               </div>
 
@@ -316,8 +316,8 @@ useEffect(() => {
                   cursor: loading ? "not-allowed" : "pointer",
                   fontSize: "18px",
                   fontWeight: "800",
-                  background: "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))",
-                  color: "hsl(var(--primary-foreground))",
+                  background: "linear-gradient(135deg, var(--primary), var(--secondary))",
+                  color: "var(--primary-foreground)",
                   opacity: (loading || !!usernameError) ? 0.6 : 1,
                   boxShadow: "0 10px 30px rgba(0,0,0,0.2)",
                   transition: "all 0.3s",
@@ -335,3 +335,4 @@ useEffect(() => {
 };
 
 export default Auth;
+

@@ -13,10 +13,10 @@ const PenaltyHistory = () => {
       padding: "30px",
       borderRadius: "20px",
       minWidth: "300px",
-      background: "hsl(var(--card) / 0.8)",
-      color: "hsl(var(--foreground))",
+      background: "color-mix(in srgb, var(--card), transparent 20%)",
+      color: "var(--foreground)",
       boxShadow: "0 10px 40px rgba(0,0,0,0.1)",
-      border: "1px solid hsl(var(--border) / 0.5)",
+      border: "1px solid color-mix(in srgb, var(--border), transparent 50%)",
       backdropFilter: "blur(12px)"
     }}>
       <h2 style={{ marginBottom: "20px", display: "flex", alignItems: "center", gap: "10px" }}>
@@ -40,15 +40,15 @@ const PenaltyHistory = () => {
               style={{
                 padding: "16px",
                 borderRadius: "14px",
-                background: "hsl(var(--destructive) / 0.15)",
-                border: "1px solid hsl(var(--destructive) / 0.3)",
+                background: "color-mix(in srgb, var(--destructive), transparent 85%)",
+                border: "1px solid color-mix(in srgb, var(--destructive), transparent 70%)",
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center"
               }}
             >
               <div>
-                <div style={{ fontWeight: "700", marginBottom: "4px", color: "hsl(var(--destructive))" }}>
+                <div style={{ fontWeight: "700", marginBottom: "4px", color: "var(--destructive)" }}>
                   {penalty.type}
                 </div>
                 <div style={{ fontSize: "12px", opacity: 0.7 }}>
@@ -64,8 +64,8 @@ const PenaltyHistory = () => {
               <div style={{
                 padding: "8px 12px",
                 borderRadius: "10px",
-                background: "hsl(var(--destructive))",
-                color: "hsl(var(--destructive-foreground))",
+                background: "var(--destructive)",
+                color: "var(--destructive-foreground)",
                 fontWeight: "800",
                 fontSize: "14px"
               }}>
@@ -81,8 +81,8 @@ const PenaltyHistory = () => {
           marginTop: "20px",
           padding: "20px",
           borderRadius: "16px",
-          background: "hsl(var(--muted) / 0.15)",
-          border: "1px solid hsl(var(--border) / 0.3)"
+          background: "color-mix(in srgb, var(--muted), transparent 85%)",
+          border: "1px solid color-mix(in srgb, var(--border), transparent 70%)"
         }}>
           <h4 style={{ marginBottom: "12px", fontSize: "14px" }}>📊 Summary</h4>
           <div style={{ display: "flex", justifyContent: "space-between", fontSize: "14px" }}>
@@ -91,7 +91,7 @@ const PenaltyHistory = () => {
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", fontSize: "14px", marginTop: "8px" }}>
             <span>Total XP Lost:</span>
-            <span style={{ fontWeight: "800", color: "hsl(var(--destructive))" }}>
+            <span style={{ fontWeight: "800", color: "var(--destructive)" }}>
               -{penalties.reduce((sum: any, p: any) => sum + p.amount, 0)} XP
             </span>
           </div>
@@ -102,3 +102,4 @@ const PenaltyHistory = () => {
 };
 
 export default PenaltyHistory;
+

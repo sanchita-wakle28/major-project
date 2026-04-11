@@ -107,6 +107,43 @@ export const postForumReply = async (topicId: string, replyData: { content: stri
   }
 };
 
+export const fetchRecentMessages = async () => {
+  try {
+    const res = await fetch(`/api/communication/recent-messages`, FETCH_OPTS);
+    if (!res.ok) throw new Error("Failed to fetch recent messages");
+    return await res.json();
+  } catch (error) {
+    console.error("Error fetching recent messages:", error);
+    return [];
+  }
+};
+
+export const fetchMyTopics = async () => {
+  try {
+    const res = await fetch(`/api/communication/my-topics`, FETCH_OPTS);
+    if (!res.ok) throw new Error("Failed to fetch my topics");
+    return await res.json();
+  } catch (error) {
+    console.error("Error fetching my topics:", error);
+    return [];
+  }
+};
+
+export const setUsernameOnBackend = async (username: string) => {
+  try {
+    const res = await fetch(`/api/auth/set-username`, {
+      ...FETCH_OPTS,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username })
+    });
+    return await res.json();
+  } catch (error) {
+    console.error("Error setting username:", error);
+    return { success: false, error: "Network error" };
+  }
+};
+
 export const generateQuizFromFile = async (file: File) => {
   try {
     const formData = new FormData();
@@ -218,3 +255,4 @@ export const generateAdvancedQuiz = async (params: {
     return null;
   }
 };
+

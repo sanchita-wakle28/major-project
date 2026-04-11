@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useAppContext } from "../../context/AppContext";
 import { useAuth } from "../../context/AuthContext";
-import { Flame, TrendingUp, BookOpen, ChevronLeft, ChevronRight, Calendar } from "lucide-react";
+import { Flame, TrendingUp, BookOpen, ChevronLeft, ChevronRight, Calendar, RefreshCw } from "lucide-react";
 import { toLocalISODate } from "../../lib/dateUtils";
 
 interface StreakDay {
@@ -21,7 +21,15 @@ const StreakCalendar = () => {
   const availableYears = [2025, 2026];
 
   // Get streak data from user or initialize
-  const streakData: StreakDay[] = currentUser.streakCalendar || [];
+  let streakData: StreakDay[] = [];
+  try {
+    streakData = typeof currentUser.streakCalendar === 'string' 
+      ? JSON.parse(currentUser.streakCalendar) 
+      : (currentUser.streakCalendar || []);
+  } catch (e) {
+    streakData = [];
+  }
+  
   const currentStreak = currentUser.currentStreak || 0;
   const longestStreak = currentUser.longestStreak || 0;
 
@@ -76,22 +84,22 @@ const StreakCalendar = () => {
     const dateStr = toLocalISODate(date);
     
     if (dateStr > today) {
-      return "hsl(var(--muted) / 0.1)";
+      return "color-mix(in srgb, var(--muted), transparent 90%)";
     }
     
     if (!streak) {
-      return "hsl(var(--muted) / 0.15)";
+      return "color-mix(in srgb, var(--muted), transparent 85%)";
     }
     
     if (streak.studyCompleted) {
-      return "hsl(var(--secondary))"; // Study completed
+      return "var(--secondary)"; // Study completed
     }
     
     if (streak.loggedIn) {
-      return "hsl(var(--secondary) / 0.4)"; // Logged in only
+      return "color-mix(in srgb, var(--secondary), transparent 60%)"; // Logged in only
     }
     
-    return "hsl(var(--muted) / 0.15)";
+    return "color-mix(in srgb, var(--muted), transparent 85%)";
   };
 
   const formatDate = (date: Date): string => {
@@ -135,10 +143,12 @@ const StreakCalendar = () => {
   // Calculate year-specific stats
   const yearStreakData = streakData.filter(s => s.date.startsWith(String(selectedYear)));
   const totalStudyDays = yearStreakData.filter(s => s.studyCompleted).length;
-  const totalLoginDays = yearStreakData.filter(s => s.loggedIn).length;
+  // Ensure we count unique days to avoid double-counting if data is messy
+  const yearLoginDaysCount = new Set(yearStreakData.filter(s => s.loggedIn).map(s => s.date)).size;
 
   // Calculate total all-time stats
-  const allTimeStudyDays = streakData.filter(s => s.studyCompleted).length;
+  const totalAllTimeStudyDays = streakData.filter(s => s.studyCompleted).length;
+  const totalAllTimeLoginDays = new Set(streakData.filter(s => s.loggedIn).map(s => s.date)).size;
 
   const navigateYear = (direction: number) => {
     const newYear = selectedYear + direction;
@@ -153,10 +163,10 @@ const StreakCalendar = () => {
     <div style={{
       padding: "32px",
       borderRadius: "20px",
-      background: "hsl(var(--card) / 0.8)",
-      color: "hsl(var(--foreground))",
+      background: "color-mix(in srgb, var(--card), transparent 20%)",
+      color: "var(--foreground)",
       boxShadow: "0 10px 40px rgba(0,0,0,0.1)",
-      border: "1px solid hsl(var(--border) / 0.5)",
+      border: "1px solid color-mix(in srgb, var(--border), transparent 50%)",
       backdropFilter: "blur(12px)",
       width: "100%"
     }}>
@@ -179,7 +189,7 @@ const StreakCalendar = () => {
           display: "flex", 
           alignItems: "center", 
           gap: "8px",
-          background: "hsl(var(--muted) / 0.15)",
+          background: "color-mix(in srgb, var(--muted), transparent 85%)",
           borderRadius: "12px",
           padding: "6px 12px"
         }}>
@@ -221,7 +231,7 @@ const StreakCalendar = () => {
                     : "transparent",
                   color: selectedYear === year 
                     ? "white" 
-                    : "hsl(var(--muted-foreground))",
+                    : "var(--muted-foreground)",
                   transition: "all 0.2s"
                 }}
               >
@@ -255,8 +265,8 @@ const StreakCalendar = () => {
         gap: "24px",
         marginBottom: "20px",
         padding: "16px 20px",
-        background: "hsl(var(--muted) / 0.1)",
-        border: "1px solid hsl(var(--border) / 0.3)",
+        background: "color-mix(in srgb, var(--muted), transparent 90%)",
+        border: "1px solid color-mix(in srgb, var(--border), transparent 70%)",
         borderRadius: "12px",
         flexWrap: "wrap"
       }}>
@@ -265,7 +275,7 @@ const StreakCalendar = () => {
           <span style={{ fontSize: "14px", opacity: 0.7 }}>Year {selectedYear}:</span>
           <span style={{ fontWeight: "700", color: "#22c55e" }}>{totalStudyDays} study days</span>
           <span style={{ opacity: 0.5 }}>•</span>
-          <span style={{ fontWeight: "600" }}>{totalLoginDays} login days</span>
+          <span style={{ fontWeight: "600" }}>{yearLoginDaysCount} login days</span>
         </div>
         {isCurrentYear && (
           <div style={{ 
@@ -311,7 +321,7 @@ const StreakCalendar = () => {
                   position: "absolute",
                   left: `${label.position * 22}px`,
                   fontSize: "13px",
-                  color: "hsl(var(--muted-foreground))",
+                  color: "var(--muted-foreground)",
                   fontWeight: "700"
                 }}
               >
@@ -369,7 +379,7 @@ const StreakCalendar = () => {
                         background: getCellColor(date),
                         cursor: date ? "pointer" : "default",
                         transition: "transform 0.15s, box-shadow 0.15s",
-                        border: date ? `1px solid hsl(var(--border) / 0.5)` : "none",
+                        border: date ? `1px solid color-mix(in srgb, var(--border), transparent 50%)` : "none",
                         boxSizing: "border-box"
                       }}
                       onMouseEnter={(e) => {
@@ -407,7 +417,7 @@ const StreakCalendar = () => {
               width: "14px", 
               height: "14px", 
               borderRadius: "3px",
-              background: "hsl(var(--muted) / 0.3)"
+              background: "color-mix(in srgb, var(--muted), transparent 70%)"
             }} />
             <span>No activity</span>
           </div>
@@ -450,8 +460,8 @@ const StreakCalendar = () => {
         <div style={{
           padding: "20px",
           borderRadius: "16px",
-          background: "linear-gradient(135deg, hsl(var(--primary) / 0.15), hsl(var(--secondary) / 0.1))",
-          border: "1px solid hsl(var(--primary) / 0.3)",
+          background: "linear-gradient(135deg, color-mix(in srgb, var(--primary), transparent 85%), color-mix(in srgb, var(--secondary), transparent 90%))",
+          border: "1px solid color-mix(in srgb, var(--primary), transparent 70%)",
           display: "flex",
           alignItems: "center",
           gap: "14px"
@@ -460,17 +470,17 @@ const StreakCalendar = () => {
             width: "44px",
             height: "44px",
             borderRadius: "12px",
-            background: "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))",
+            background: "linear-gradient(135deg, var(--primary), var(--secondary))",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
             flexShrink: 0
           }}>
-            <Flame size={22} color="hsl(var(--primary-foreground))" />
+            <Flame size={22} color="var(--primary-foreground)" />
           </div>
           <div>
             <div style={{ fontSize: "12px", opacity: 0.7, marginBottom: "2px" }}>Current Streak</div>
-            <div style={{ fontSize: "24px", fontWeight: "800", color: "hsl(var(--primary))" }}>
+            <div style={{ fontSize: "24px", fontWeight: "800", color: "var(--primary)" }}>
               {currentStreak} <span style={{ fontSize: "14px" }}>days</span>
             </div>
           </div>
@@ -480,8 +490,8 @@ const StreakCalendar = () => {
         <div style={{
           padding: "20px",
           borderRadius: "16px",
-          background: "hsl(var(--muted) / 0.15)",
-          border: `1px solid hsl(var(--border) / 0.3)`,
+          background: "color-mix(in srgb, var(--muted), transparent 85%)",
+          border: `1px solid color-mix(in srgb, var(--border), transparent 70%)`,
           display: "flex",
           alignItems: "center",
           gap: "14px"
@@ -490,17 +500,17 @@ const StreakCalendar = () => {
             width: "44px",
             height: "44px",
             borderRadius: "12px",
-            background: "linear-gradient(135deg, hsl(var(--secondary)), hsl(var(--primary)))",
+            background: "linear-gradient(135deg, var(--secondary), var(--primary))",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
             flexShrink: 0
           }}>
-            <TrendingUp size={22} color="hsl(var(--secondary-foreground))" />
+            <TrendingUp size={22} color="var(--secondary-foreground)" />
           </div>
           <div>
             <div style={{ fontSize: "12px", opacity: 0.7, marginBottom: "2px" }}>Longest Streak</div>
-            <div style={{ fontSize: "24px", fontWeight: "800", color: "hsl(var(--foreground))" }}>
+            <div style={{ fontSize: "24px", fontWeight: "800", color: "var(--foreground)" }}>
               {longestStreak} <span style={{ fontSize: "14px" }}>days</span>
             </div>
           </div>
@@ -510,8 +520,8 @@ const StreakCalendar = () => {
         <div style={{
           padding: "20px",
           borderRadius: "16px",
-          background: "hsl(var(--muted) / 0.15)",
-          border: `1px solid hsl(var(--border) / 0.3)`,
+          background: "color-mix(in srgb, var(--muted), transparent 85%)",
+          border: `1px solid color-mix(in srgb, var(--border), transparent 70%)`,
           display: "flex",
           alignItems: "center",
           gap: "14px"
@@ -520,28 +530,28 @@ const StreakCalendar = () => {
             width: "44px",
             height: "44px",
             borderRadius: "12px",
-            background: "linear-gradient(135deg, hsl(var(--secondary)), hsl(var(--primary)))",
+            background: "linear-gradient(135deg, var(--secondary), var(--primary))",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
             flexShrink: 0
           }}>
-            <BookOpen size={22} color="hsl(var(--secondary-foreground))" />
+            <BookOpen size={22} color="var(--secondary-foreground)" />
           </div>
           <div>
             <div style={{ fontSize: "12px", opacity: 0.7, marginBottom: "2px" }}>{selectedYear} Study Days</div>
-            <div style={{ fontSize: "24px", fontWeight: "800", color: "hsl(var(--secondary))" }}>
+            <div style={{ fontSize: "24px", fontWeight: "800", color: "var(--secondary)" }}>
               {totalStudyDays} <span style={{ fontSize: "14px" }}>days</span>
             </div>
           </div>
         </div>
 
-        {/* All Time Study Days */}
+        {/* All Time Login Days */}
         <div style={{
           padding: "20px",
           borderRadius: "16px",
-          background: "hsl(var(--muted) / 0.15)",
-          border: `1px solid hsl(var(--border) / 0.3)`,
+          background: "color-mix(in srgb, var(--muted), transparent 85%)",
+          border: `1px solid color-mix(in srgb, var(--border), transparent 70%)`,
           display: "flex",
           alignItems: "center",
           gap: "14px"
@@ -550,18 +560,18 @@ const StreakCalendar = () => {
             width: "44px",
             height: "44px",
             borderRadius: "12px",
-            background: "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))",
+            background: "linear-gradient(135deg, var(--primary), var(--secondary))",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
             flexShrink: 0
           }}>
-            <Calendar size={22} color="hsl(var(--primary-foreground))" />
+            <Calendar size={22} color="var(--primary-foreground)" />
           </div>
           <div>
-            <div style={{ fontSize: "12px", opacity: 0.7, marginBottom: "2px" }}>All-Time Study</div>
-            <div style={{ fontSize: "24px", fontWeight: "800", color: "hsl(var(--primary))" }}>
-              {allTimeStudyDays} <span style={{ fontSize: "14px" }}>days</span>
+            <div style={{ fontSize: "12px", opacity: 0.7, marginBottom: "2px" }}>All-Time Logins</div>
+            <div style={{ fontSize: "24px", fontWeight: "800", color: "var(--primary)" }}>
+              {totalAllTimeLoginDays} <span style={{ fontSize: "14px" }}>days</span>
             </div>
           </div>
         </div>

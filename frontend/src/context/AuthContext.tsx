@@ -17,6 +17,7 @@ interface AuthContextType {
   logout: () => void;
   updateCurrentUser: (updates: Partial<User>) => void;
   checkAndApplyPenalties: () => void;
+  revalidateStreak: () => void;
   switchToDemoUser: (user: User) => void;
   exitDemoMode: () => void;
 }
@@ -235,29 +236,57 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     const yesterdayStr = toLocalISODate(yesterday);
     const yesterdayEntry = streakCalendar.find(s => s.date === yesterdayStr);
     
-    if (daysSinceLastLogin >= 1 && (!yesterdayEntry || !yesterdayEntry.studyCompleted)) {
-      // Streak broken - reset to 0
+    // streaks stores multiple types of streaks
+    let updatedStreaks = { ...(currentUser.streaks || { daily: 0, study: 0, tasks: 0 }) };
+
+    // Reset LOGIN streak if more than 1 day since last login
+    if (daysSinceLastLogin > 1) {
       currentStreak = 0;
+      updatedStreaks.daily = 0;
     }
     
-    // --- Mark today as logged in and update streak ---
+    // Reset STUDY streak if missed studying yesterday
+    if (daysSinceLastLogin >= 1 && (!yesterdayEntry || !yesterdayEntry.studyCompleted)) {
+      updatedStreaks.study = 0;
+    }
+    
+    // --- Mark today as logged in ---
+    const wasLoggedInToday = streakCalendar.find(s => s.date === todayStr)?.loggedIn;
     const updatedStreakCalendar = [...streakCalendar];
-    const todayEntry = updatedStreakCalendar.find(s => s.date === todayStr);
-    if (todayEntry) {
-      todayEntry.loggedIn = true;
+    let todayEntryIndex = updatedStreakCalendar.findIndex(s => s.date === todayStr);
+    
+    if (todayEntryIndex !== -1) {
+      updatedStreakCalendar[todayEntryIndex] = { ...updatedStreakCalendar[todayEntryIndex], loggedIn: true };
     } else {
       updatedStreakCalendar.push({ date: todayStr, loggedIn: true, studyCompleted: false });
     }
-    
-    // If logging in for the first time today, increment streak
-    const wasLoggedInToday = streakCalendar.find(s => s.date === todayStr)?.loggedIn;
-    if (!wasLoggedInToday && daysSinceLastLogin <= 1) {
-      // First login of the day - increment streak
-      currentStreak = (currentUser.currentStreak || 0) + 1;
-    } else if (daysSinceLastLogin === 0) {
-      // Same day login, keep current streak
-      currentStreak = currentUser.currentStreak || 1;
+
+    // --- Dynamic Streak Recomputation (Ensures Grid and Card always match) ---
+    const uniqueLoginDates = Array.from(new Set(
+      updatedStreakCalendar
+        .filter(s => s.loggedIn)
+        .map(s => s.date)
+    )).sort((a, b) => b.localeCompare(a)); // Newest first (Today, Yesterday, ...)
+
+    let recomputedStreak = 0;
+    // Current streak only counts if logged in today
+    if (uniqueLoginDates.length > 0 && uniqueLoginDates[0] === todayStr) {
+      recomputedStreak = 1;
+      let checkDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      
+      for (let i = 1; i < uniqueLoginDates.length; i++) {
+        checkDate.setDate(checkDate.getDate() - 1);
+        const expectedDate = toLocalISODate(checkDate);
+        if (uniqueLoginDates[i] === expectedDate) {
+          recomputedStreak++;
+        } else {
+          break; // Gap found
+        }
+      }
     }
+    
+    currentStreak = recomputedStreak;
+    updatedStreaks.daily = currentStreak;
     
     // Update longest streak if needed
     const newLongestStreak = Math.max(currentStreak, currentUser.longestStreak || 0);
@@ -266,11 +295,12 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     let loginRewards = 0;
     const hour = now.getHours();
     
-    // Only award login rewards on first login of the day (reuse wasLoggedInToday from above)
+    // Only award login rewards on first login of the day
     if (!wasLoggedInToday) {
       // Base daily login reward
       loginRewards += XP_REWARDS.DAILY_LOGIN;
       toast.success(`🌅 Daily Login! +${XP_REWARDS.DAILY_LOGIN} XP`);
+      window.dispatchEvent(new CustomEvent('app-notification', { detail: { text: `Daily Login Bonus: +${XP_REWARDS.DAILY_LOGIN} XP`, type: 'xp' }}));
       
       // Time-based login bonuses
       if (hour >= 6 && hour < 7) {
@@ -284,29 +314,8 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         toast.success(`🌙 Midnight Login! +${XP_REWARDS.DAILY_LOGIN_12AM} XP`);
       }
       
-      // 7-day login streak bonus (repeatable) - count CONSECUTIVE login days ending today
-      let consecutiveLoginDays = 0;
-      const sortedLoginDates = updatedStreakCalendar
-        .filter(s => s.loggedIn)
-        .map(s => s.date)
-        .sort((a, b) => b.localeCompare(a)); // Descending (most recent first)
-      
-      if (sortedLoginDates.length > 0 && sortedLoginDates[0] === todayStr) {
-        consecutiveLoginDays = 1;
-        let checkDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        
-        for (let i = 1; i < sortedLoginDates.length; i++) {
-          checkDate.setDate(checkDate.getDate() - 1);
-          const expectedDate = toLocalISODate(checkDate);
-          
-          if (sortedLoginDates[i] === expectedDate) {
-            consecutiveLoginDays++;
-          } else {
-            break;
-          }
-        }
-      }
-      
+      // 7-day login streak bonus (repeatable)
+      let consecutiveLoginDays = updatedStreaks.daily;
       if (consecutiveLoginDays > 0 && consecutiveLoginDays % 7 === 0) {
         loginRewards += XP_REWARDS.LOGIN_STREAK_7_DAYS;
         toast.success(`🔥 7-Day Login Streak! +${XP_REWARDS.LOGIN_STREAK_7_DAYS} XP`);
@@ -325,35 +334,26 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
           amount: actualPenalty,
           date: now.toISOString()
         });
+        window.dispatchEvent(new CustomEvent('app-notification', { detail: { text: `Penalty: -${actualPenalty} XP for missed logins`, type: 'xp' }}));
       }
     }
     
-    // Streak broken penalty removed - no longer penalize for broken streaks
-    
-    // Inactivity penalties (only if user has XP)
+    // Activity penalties
     if (daysSinceLastLogin >= 7 && currentUser.xp > totalPenalty) {
       const actualPenalty = Math.min(XP_PENALTIES.INACTIVITY_7_DAYS, currentUser.xp - totalPenalty);
       if (actualPenalty > 0) {
         totalPenalty += actualPenalty;
-        penalties.push({
-          type: '7-day inactivity',
-          amount: actualPenalty,
-          date: now.toISOString()
-        });
+        penalties.push({ type: '7-day inactivity', amount: actualPenalty, date: now.toISOString() });
       }
     } else if (daysSinceLastLogin >= 3 && currentUser.xp > totalPenalty) {
       const actualPenalty = Math.min(XP_PENALTIES.INACTIVITY_3_DAYS, currentUser.xp - totalPenalty);
       if (actualPenalty > 0) {
         totalPenalty += actualPenalty;
-        penalties.push({
-          type: '3-day inactivity',
-          amount: actualPenalty,
-          date: now.toISOString()
-        });
+        penalties.push({ type: '3-day inactivity', amount: actualPenalty, date: now.toISOString() });
       }
     }
     
-    // Incomplete tasks penalty (tasks older than 24 hours) - only if user has XP
+    // Incomplete tasks penalty
     const pendingTasks = currentUser.tasks?.filter(t => !t.completed) || [];
     if (pendingTasks.length > 3 && currentUser.xp > totalPenalty) {
       const extraPending = pendingTasks.length - 3;
@@ -361,28 +361,62 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       const actualPenalty = Math.min(potentialPenalty, currentUser.xp - totalPenalty);
       if (actualPenalty > 0) {
         totalPenalty += actualPenalty;
-        penalties.push({
-          type: `${extraPending} overdue tasks`,
-          amount: actualPenalty,
-          date: now.toISOString()
-        });
+        penalties.push({ type: `${extraPending} overdue tasks`, amount: actualPenalty, date: now.toISOString() });
       }
     }
     
     // Apply rewards and penalties
     const newXP = Math.max(0, currentUser.xp + loginRewards - totalPenalty);
-    const resetStreaks = daysSinceLastLogin >= 2 ? { daily: 0, study: 0, tasks: 0 } : currentUser.streaks;
     
     updateCurrentUser({
       xp: newXP,
       level: getLevelFromXP(newXP),
-      streaks: resetStreaks,
+      streaks: updatedStreaks,
       currentStreak,
       longestStreak: newLongestStreak,
       streakCalendar: updatedStreakCalendar,
       penaltyHistory: [...(currentUser.penaltyHistory || []), ...penalties],
       lastLoginDate: now.toISOString()
     });
+  };
+
+  const revalidateStreak = () => {
+    if (!currentUser) return;
+    
+    const now = new Date();
+    const todayStr = toLocalISODate(now);
+    const streakCalendar = currentUser.streakCalendar || [];
+    
+    const uniqueLoginDates = Array.from(new Set(
+      streakCalendar.filter(s => s.loggedIn).map(s => s.date)
+    )).sort((a, b) => b.localeCompare(a));
+
+    let recomputedStreak = 0;
+    if (uniqueLoginDates.length > 0 && uniqueLoginDates[0] === todayStr) {
+      recomputedStreak = 1;
+      let checkDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      for (let i = 1; i < uniqueLoginDates.length; i++) {
+        checkDate.setDate(checkDate.getDate() - 1);
+        const expected = toLocalISODate(checkDate);
+        if (uniqueLoginDates[i] === expected) {
+          recomputedStreak++;
+        } else {
+          break;
+        }
+      }
+    }
+
+    const updatedStreaks = {
+      ...(currentUser.streaks || { daily: 0, study: 0, tasks: 0 }),
+      daily: recomputedStreak
+    };
+
+    updateCurrentUser({
+      currentStreak: recomputedStreak,
+      streaks: updatedStreaks
+    });
+    
+    toast.success(`Streak re-validated: ${recomputedStreak} days`);
   };
 
   return (
@@ -397,6 +431,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       logout,
       updateCurrentUser,
       checkAndApplyPenalties,
+      revalidateStreak,
       switchToDemoUser,
       exitDemoMode
     }}>
@@ -404,3 +439,4 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     </AuthContext.Provider>
   );
 };
+

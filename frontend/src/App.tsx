@@ -76,7 +76,7 @@ function App() {
   }, []);
 
   return (
-    <BrowserRouter>
+    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <AuthProvider>
         <AppRoutes />
         <Toaster position="top-right" />
@@ -86,3 +86,4 @@ function App() {
 }
 
 export default App;
+

@@ -14,7 +14,7 @@ const AlertDialogOverlay = React.forwardRef<
       position: "fixed",
       inset: 0,
       zIndex: 50,
-      background: "hsl(var(--background) / 0.8)",
+      background: "color-mix(in srgb, var(--background), transparent 20%)",
       backdropFilter: "blur(8px)",
       ...style,
     }}
@@ -43,11 +43,11 @@ const AlertDialogContent = React.forwardRef<
         transform: "translate(-50%, -50%)",
         gap: "16px",
         borderRadius: "16px",
-        background: "hsl(var(--card))",
+        background: "var(--card)",
         padding: "24px",
         boxShadow: "0 25px 50px rgba(0,0,0,0.5)",
-        color: "hsl(var(--foreground))",
-        border: "1px solid hsl(var(--border))",
+        color: "var(--foreground)",
+        border: "1px solid var(--border)",
         ...style,
       }}
       {...props}
@@ -131,8 +131,8 @@ const AlertDialogAction = React.forwardRef<
       padding: "10px 20px",
       border: "none",
       cursor: "pointer",
-      background: "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))",
-      color: "hsl(var(--primary-foreground))",
+      background: "linear-gradient(135deg, var(--primary), var(--secondary))",
+      color: "var(--primary-foreground)",
       ...style,
     }}
     {...props}
@@ -154,10 +154,10 @@ const AlertDialogCancel = React.forwardRef<
       fontSize: "14px",
       fontWeight: "700",
       padding: "10px 20px",
-      border: "1px solid hsl(var(--border))",
+      border: "1px solid var(--border)",
       cursor: "pointer",
       background: "transparent",
-      color: "hsl(var(--foreground))",
+      color: "var(--foreground)",
       ...style,
     }}
     {...props}
@@ -178,3 +178,4 @@ export {
   AlertDialogAction,
   AlertDialogCancel,
 }
+

@@ -21,11 +21,11 @@ const AppContent = () => {
   return (
     <div style={{
       minHeight: "100vh",
-      background: "hsl(var(--background))",
+      background: "var(--background)",
       backgroundImage: theme === "light"
-        ? "linear-gradient(135deg, hsl(var(--primary) / 0.12) 0%, transparent 40%, hsl(var(--secondary) / 0.12) 100%), linear-gradient(225deg, hsl(var(--accent) / 0.18) 0%, transparent 40%)"
-        : "linear-gradient(135deg, hsl(var(--primary) / 0.15) 0%, transparent 40%, hsl(var(--secondary) / 0.15) 100%), linear-gradient(225deg, hsl(var(--accent) / 0.08) 0%, transparent 40%)",
-      color: "hsl(var(--foreground))"
+        ? "linear-gradient(135deg, color-mix(in srgb, var(--primary), transparent 88%) 0%, transparent 40%, color-mix(in srgb, var(--secondary), transparent 88%) 100%), linear-gradient(225deg, color-mix(in srgb, var(--accent), transparent 82%) 0%, transparent 40%)"
+        : "linear-gradient(135deg, color-mix(in srgb, var(--primary), transparent 85%) 0%, transparent 40%, color-mix(in srgb, var(--secondary), transparent 85%) 100%), linear-gradient(225deg, color-mix(in srgb, var(--accent), transparent 92%) 0%, transparent 40%)",
+      color: "var(--foreground)"
     }}>
       <Header />
       <Sidebar />
@@ -54,3 +54,4 @@ const AppContent = () => {
 };
 
 export default AppContent;
+

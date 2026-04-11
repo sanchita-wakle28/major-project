@@ -208,7 +208,7 @@ public class AuthController {
 
             // Redirect to the frontend auth page for token exchange.
             // Using relative path to ensure it works on both localhost and Render
-            return new RedirectView("/auth?google_auth=success&token=" + token + "&email=" + email);
+            return new RedirectView(frontEndUrl + "/auth?google_auth=success&token=" + token + "&email=" + email);
 
         } catch (Exception e) {
             System.err.println("CRITICAL: OAuth Callback Failed!");
@@ -217,9 +217,9 @@ public class AuthController {
             try {
                 // Encode the error message to safely pass it in the URL
                 String encodedMsg = URLEncoder.encode(errorMessage, StandardCharsets.UTF_8.toString());
-                return new RedirectView("/auth?error=auth_failed&message=" + encodedMsg);
+                return new RedirectView(frontEndUrl + "/auth?error=auth_failed&message=" + encodedMsg);
             } catch (Exception encodeEx) {
-                return new RedirectView("/auth?error=auth_failed");
+                return new RedirectView(frontEndUrl + "/auth?error=auth_failed");
             }
         }
     }
@@ -284,8 +284,17 @@ public class AuthController {
             Optional<User> userOpt = userRepository.findByEmail(email);
             if (userOpt.isPresent()) {
                 User user = userOpt.get();
+                
+                // If the name is exactly the same, do nothing but return success
+                if (username.equals(user.getUsername())) {
+                    response.put("success", true);
+                    response.put("user", user);
+                    return response;
+                }
+
                 user.setUsername(username);
                 user.setName(username);
+                user.setUsernameChangeCount(user.getUsernameChangeCount() + 1);
                 userRepository.save(user);
 
                 response.put("success", true);

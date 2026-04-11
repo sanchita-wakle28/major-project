@@ -33,7 +33,7 @@ const AccountSwitcher = ({ onClose }: AccountSwitcherProps) => {
     <div style={{
       position: "fixed",
       top: 0, left: 0, right: 0, bottom: 0,
-      background: "hsl(var(--background) / 0.8)",
+      background: "color-mix(in srgb, var(--background), transparent 20%)",
       backdropFilter: "blur(8px)",
       display: "flex",
       alignItems: "flex-start",
@@ -45,7 +45,7 @@ const AccountSwitcher = ({ onClose }: AccountSwitcherProps) => {
       <div
         ref={modalRef}
         style={{
-          background: "hsl(var(--card))",
+          background: "var(--card)",
           borderRadius: "20px",
           padding: "24px",
           width: "380px",
@@ -53,7 +53,7 @@ const AccountSwitcher = ({ onClose }: AccountSwitcherProps) => {
           display: "flex",
           flexDirection: "column",
           overflow: "hidden",
-          border: "1px solid hsl(var(--border))",
+          border: "1px solid var(--border)",
           boxShadow: "0 15px 50px rgba(0,0,0,0.3)"
         }}
       >
@@ -63,7 +63,7 @@ const AccountSwitcher = ({ onClose }: AccountSwitcherProps) => {
           alignItems: "center",
           marginBottom: "20px"
         }}>
-          <h2 style={{ color: "hsl(var(--foreground))", margin: 0, fontWeight: "800" }}>
+          <h2 style={{ color: "var(--foreground)", margin: 0, fontWeight: "800" }}>
             👤 Demo Accounts
           </h2>
           <button
@@ -73,7 +73,7 @@ const AccountSwitcher = ({ onClose }: AccountSwitcherProps) => {
               border: "none",
               cursor: "pointer",
               fontSize: "24px",
-              color: "hsl(var(--foreground))"
+              color: "var(--foreground)"
             }}
           >
             ×
@@ -84,16 +84,16 @@ const AccountSwitcher = ({ onClose }: AccountSwitcherProps) => {
           <div style={{
             padding: "16px",
             borderRadius: "14px",
-            background: "hsl(var(--secondary) / 0.15)",
-            border: "1px solid hsl(var(--secondary) / 0.3)",
+            background: "color-mix(in srgb, var(--secondary), transparent 85%)",
+            border: "1px solid color-mix(in srgb, var(--secondary), transparent 70%)",
             marginBottom: "16px",
           }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
               <div>
-                <div style={{ color: "hsl(var(--secondary))", fontWeight: "800", fontSize: "14px" }}>
+                <div style={{ color: "var(--secondary)", fontWeight: "800", fontSize: "14px" }}>
                   🎭 Demo Mode Active
                 </div>
-                <div style={{ fontSize: "12px", opacity: 0.9, color: "hsl(var(--foreground))", fontWeight: "600" }}>
+                <div style={{ fontSize: "12px", opacity: 0.9, color: "var(--foreground)", fontWeight: "600" }}>
                   Viewing as {currentUser?.name}
                 </div>
               </div>
@@ -104,8 +104,8 @@ const AccountSwitcher = ({ onClose }: AccountSwitcherProps) => {
                   borderRadius: "8px",
                   border: "none",
                   cursor: "pointer",
-                  background: "hsl(var(--secondary))",
-                  color: "hsl(var(--secondary-foreground))",
+                  background: "var(--secondary)",
+                  color: "var(--secondary-foreground)",
                   fontWeight: "800",
                   fontSize: "12px",
                   boxShadow: "0 4px 12px rgba(0,0,0,0.1)"
@@ -125,11 +125,11 @@ const AccountSwitcher = ({ onClose }: AccountSwitcherProps) => {
                   display: "flex",
                   alignItems: "center",
                   gap: "12px",
-                  background: "linear-gradient(135deg, hsl(var(--secondary) / 0.8), hsl(var(--primary) / 0.8))",
+                  background: "linear-gradient(135deg, color-mix(in srgb, var(--secondary), transparent 20%), color-mix(in srgb, var(--primary), transparent 20%))",
                   border: "none",
                   cursor: "pointer",
                   textAlign: "left",
-                  color: "hsl(var(--primary-foreground))"
+                  color: "var(--primary-foreground)"
                 }}
               >
                 <div style={{
@@ -154,7 +154,7 @@ const AccountSwitcher = ({ onClose }: AccountSwitcherProps) => {
         )}
 
         <p style={{
-          color: "hsl(var(--muted-foreground))",
+          color: "var(--muted-foreground)",
           fontSize: "14px",
           marginBottom: "16px"
         }}>
@@ -190,25 +190,25 @@ const AccountSwitcher = ({ onClose }: AccountSwitcherProps) => {
                   alignItems: "center",
                   gap: "12px",
                   background: isCurrentDemo 
-                    ? "hsl(var(--primary) / 0.2)" 
-                    : "hsl(var(--muted) / 0.1)",
-                  border: isCurrentDemo ? "2px solid hsl(var(--primary))" : "1px solid hsl(var(--border) / 0.3)",
+                    ? "color-mix(in srgb, var(--primary), transparent 80%)" 
+                    : "color-mix(in srgb, var(--muted), transparent 90%)",
+                  border: isCurrentDemo ? "2px solid var(--primary)" : "1px solid color-mix(in srgb, var(--border), transparent 70%)",
                   cursor: isCurrentDemo ? "default" : "pointer",
                   textAlign: "left",
-                  color: "hsl(var(--foreground))",
+                  color: "var(--foreground)",
                   transition: "all 0.2s",
                   opacity: isCurrentDemo ? 0.8 : 1
                 }}
                 onMouseOver={(e) => {
                   if (!isCurrentDemo) {
-                    e.currentTarget.style.background = "hsl(var(--primary) / 0.1)";
-                    e.currentTarget.style.borderColor = "hsl(var(--primary))";
+                    e.currentTarget.style.background = "color-mix(in srgb, var(--primary), transparent 90%)";
+                    e.currentTarget.style.borderColor = "var(--primary)";
                   }
                 }}
                 onMouseOut={(e) => {
                   if (!isCurrentDemo) {
-                    e.currentTarget.style.background = "hsl(var(--muted) / 0.1)";
-                    e.currentTarget.style.borderColor = "hsl(var(--border) / 0.3)";
+                    e.currentTarget.style.background = "color-mix(in srgb, var(--muted), transparent 90%)";
+                    e.currentTarget.style.borderColor = "color-mix(in srgb, var(--border), transparent 70%)";
                   }
                 }}
               >
@@ -216,12 +216,12 @@ const AccountSwitcher = ({ onClose }: AccountSwitcherProps) => {
                 width: "48px",
                 height: "48px",
                 borderRadius: "50%",
-                background: "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))",
+                background: "linear-gradient(135deg, var(--primary), var(--secondary))",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 fontSize: "20px",
-                color: "hsl(var(--primary-foreground))",
+                color: "var(--primary-foreground)",
                 fontWeight: "700"
               }}>
                 {user.avatar}
@@ -235,8 +235,8 @@ const AccountSwitcher = ({ onClose }: AccountSwitcherProps) => {
               <div style={{
                 padding: "4px 8px",
                 borderRadius: "6px",
-                background: isCurrentDemo ? "hsl(var(--primary) / 0.3)" : "rgba(245,158,11,0.2)",
-                color: isCurrentDemo ? "hsl(var(--primary))" : "#f59e0b",
+                background: isCurrentDemo ? "color-mix(in srgb, var(--primary), transparent 70%)" : "rgba(245,158,11,0.2)",
+                color: isCurrentDemo ? "var(--primary)" : "#f59e0b",
                 fontSize: "11px",
                 fontWeight: "600"
               }}>
@@ -252,3 +252,4 @@ const AccountSwitcher = ({ onClose }: AccountSwitcherProps) => {
 };
 
 export default AccountSwitcher;
+

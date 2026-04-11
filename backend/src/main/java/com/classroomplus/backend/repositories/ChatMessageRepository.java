@@ -12,4 +12,7 @@ public interface ChatMessageRepository extends MongoRepository<ChatMessage, Stri
     
     // Simpler query for direct course-wide historical viewing
     List<ChatMessage> findByCourseId(String courseId);
+    
+    // For global message notifications
+    List<ChatMessage> findByReceiverEmail(String receiverEmail);
 }

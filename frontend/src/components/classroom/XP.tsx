@@ -16,10 +16,10 @@ const XP = () => {
       padding: "36px",
       borderRadius: "24px",
       minWidth: "320px",
-      background: "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))",
-      color: "hsl(var(--primary-foreground))",
-      boxShadow: `0 12px 48px hsl(var(--primary) / 0.35)`,
-      border: "1px solid hsl(var(--border) / 0.3)"
+      background: "linear-gradient(135deg, var(--primary), var(--secondary))",
+      color: "var(--primary-foreground)",
+      boxShadow: `0 12px 48px color-mix(in srgb, var(--primary), transparent 65%)`,
+      border: "1px solid color-mix(in srgb, var(--border), transparent 70%)"
     }}>
       <h2 style={{ 
         marginBottom: "24px", 
@@ -48,15 +48,15 @@ const XP = () => {
       </p>
       
       <div style={{ 
-        background: "hsl(var(--primary-foreground) / 0.25)", 
+        background: "color-mix(in srgb, var(--primary-foreground), transparent 75%)", 
         borderRadius: "14px", 
         height: "28px", 
         overflow: "hidden",
-        border: "1px solid hsl(var(--primary-foreground) / 0.1)"
+        border: "1px solid color-mix(in srgb, var(--primary-foreground), transparent 90%)"
       }}>
         <div style={{
           width: `${progressPercent}%`,
-          background: "hsl(var(--primary-foreground))",
+          background: "var(--primary-foreground)",
           height: "100%",
           borderRadius: "14px",
           transition: "width 0.5s ease"
@@ -76,7 +76,7 @@ const XP = () => {
         <div style={{
           marginTop: "20px",
           padding: "16px",
-          background: "hsl(var(--primary-foreground) / 0.2)",
+          background: "color-mix(in srgb, var(--primary-foreground), transparent 80%)",
           borderRadius: "14px",
           fontSize: "18px",
           fontWeight: "900",
@@ -90,3 +90,4 @@ const XP = () => {
 };
 
 export default XP;
+

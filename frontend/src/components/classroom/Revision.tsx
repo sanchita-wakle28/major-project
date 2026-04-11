@@ -2,8 +2,10 @@ import React, { useState, useRef, useEffect } from "react";
 import { useAppContext } from "../../context/AppContext";
 import QuickRevisionNotes from "./AIRevisionAssistant";
 import PracticeQuiz, { QuizQuestion } from "./PracticeQuiz";
+import RevisionQA from "./RevisionQA";
+import RevisionQAHistory from "./RevisionQAHistory";
 import { generateAdvancedQuiz } from "../../services/backendApi";
-import { Loader2, GraduationCap, ChevronDown, CheckCircle, Trash2, Settings, FileText, Database, Brain, Cpu, Sparkles } from "lucide-react";
+import { Loader2, GraduationCap, ChevronDown, CheckCircle, Trash2, Settings, FileText, Database, Brain, Cpu, Sparkles, MessageSquare, Plus, HelpCircle } from "lucide-react";
 import { getAcademicYearBounds } from "../../lib/dateUtils";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
@@ -17,7 +19,10 @@ const Revision = () => {
     isClassroomLoading,
     syncClassroomData: syncData,
     revisionContext,
-    setRevisionContext
+    setRevisionContext,
+    pinnedCourseIds,
+    togglePinnedCourse,
+    activeClassroomCourses
   } = useAppContext();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -29,9 +34,25 @@ const Revision = () => {
   const [selectedDriveFiles, setSelectedDriveFiles] = useState<{id: string, name: string}[]>([]);
   const [difficulty, setDifficulty] = useState<string>("Medium");
   const [questionCount, setQuestionCount] = useState<number>(5);
+  const [selectedCourseId, setSelectedCourseId] = useState<string>("");
+  const [masterDifficulty, setMasterDifficulty] = useState<string>("Medium");
+  const [activeTab, setActiveTab] = useState<"master" | "custom">("custom");
+  const { startDate, endDate } = getAcademicYearBounds();
 
-  const textColor = "hsl(var(--foreground))";
-  const subColor = "hsl(var(--muted-foreground))";
+  const filteredCourses = activeClassroomCourses;
+
+  // Effect to handle course selection from context or default
+  useEffect(() => {
+    if (revisionContext?.courseId) {
+      setSelectedCourseId(revisionContext.courseId);
+    } else if (filteredCourses.length > 0 && !selectedCourseId) {
+      setSelectedCourseId(filteredCourses[0].id);
+    }
+  }, [revisionContext, filteredCourses]);
+
+  const textColor = "var(--foreground)";
+  const subColor = "var(--muted-foreground)";
+  const uiBorder = "color-mix(in srgb, var(--border), transparent 50%)";
   
   // Classroom docs state
   const [availableDocs, setAvailableDocs] = useState<any[]>([]);
@@ -99,14 +120,33 @@ const Revision = () => {
     "Powering up neural networks..."
   ];
 
+  const [generationProgress, setGenerationProgress] = useState(0);
+
   useEffect(() => {
     if (isGenerating) {
-      const interval = setInterval(() => {
+      // Setup status cycling
+      const statusInt = setInterval(() => {
         setStatusIndex(prev => (prev + 1) % statuses.length);
-      }, 2500);
-      return () => clearInterval(interval);
+      }, 2000);
+
+      // Setup simulated progress for Master Quiz
+      // 50 questions usually takes 20-30 seconds
+      setGenerationProgress(0);
+      
+      const progInt = setInterval(() => {
+        setGenerationProgress(prev => {
+          if (prev >= 95) return prev; // Stall at 95% until done
+          return prev + (prev < 30 ? 2 : prev < 70 ? 1 : 0.5);
+        });
+      }, 1000);
+
+      return () => {
+        clearInterval(statusInt);
+        clearInterval(progInt);
+      };
     } else {
       setStatusIndex(0);
+      setGenerationProgress(0);
     }
   }, [isGenerating]);
 
@@ -117,22 +157,23 @@ const Revision = () => {
 
   // Process data from context
   useEffect(() => {
-    if (classroomCourses.length > 0) {
+    if (activeClassroomCourses.length > 0) {
       const { startDate, endDate } = getAcademicYearBounds();
       const docs: any[] = [];
       
-      classroomCourses.forEach((c: any) => {
+      activeClassroomCourses.forEach((c: any) => {
+        const isPinned = pinnedCourseIds.includes(c.id);
         const assign = classroomAssignments[c.id] || [];
         const ann = classroomAnnouncements[c.id] || [];
         
         const processItems = (items: any[]) => {
           items.forEach((item: any) => {
             const postedDate = item.creationTime ? new Date(item.creationTime) : null;
-            if (postedDate && (postedDate < startDate || postedDate > endDate)) return;
+            if (!isPinned && postedDate && (postedDate < startDate || postedDate > endDate)) return;
 
             if (item.files && Array.isArray(item.files)) {
               item.files.forEach((f: any) => {
-                docs.push({ ...f, courseName: c.name });
+                docs.push({ ...f, courseId: c.id, courseName: c.name });
               });
             }
           });
@@ -145,7 +186,7 @@ const Revision = () => {
       const uniqueDocs = Array.from(new Map(docs.map(item => [item.id || item.url, item])).values());
       setAvailableDocs(uniqueDocs);
     }
-  }, [classroomCourses, classroomAssignments, classroomAnnouncements]);
+  }, [activeClassroomCourses, classroomAssignments, classroomAnnouncements, pinnedCourseIds]);
 
   const loadingDocs = isClassroomLoading && availableDocs.length === 0;
 
@@ -161,6 +202,69 @@ const Revision = () => {
 
   const removeDriveFile = (id: string) => {
     setSelectedDriveFiles(prev => prev.filter(f => f.id !== id));
+  };
+
+  const [showQA, setShowQA] = useState(false);
+  const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
+
+  const openQASession = (id: string) => {
+    setActiveSessionId(id);
+    setShowQA(true);
+  };
+
+  const startNewQA = () => {
+    setActiveSessionId(Date.now().toString());
+    setShowQA(true);
+  };
+
+  const handleGenerateMasteryQuiz = async () => {
+    if (!selectedCourseId) {
+      toast.error("Please select a course first.");
+      return;
+    }
+    
+    setIsGenerating(true);
+    setDynamicQuiz(null);
+    try {
+      const assignments = classroomAssignments[selectedCourseId] || [];
+      const announcements = classroomAnnouncements[selectedCourseId] || [];
+      const fileIds: string[] = [];
+      const collect = (items: any[]) => {
+        items.forEach(item => {
+          if (item.files && Array.isArray(item.files)) {
+            item.files.forEach((f: any) => {
+              if (f.id) fileIds.push(f.id);
+            });
+          }
+        });
+      };
+      collect(assignments);
+      collect(announcements);
+      
+      if (fileIds.length === 0) {
+        toast.error("No documents found in this course for a Master Quiz.");
+        return;
+      }
+      
+      toast.info(`AI scanning ${fileIds.length} documents for your 50Q Master Quiz...`);
+      const result = await generateAdvancedQuiz({ 
+        fileIds, 
+        count: 50, 
+        difficulty: masterDifficulty.toLowerCase() 
+      });
+      
+      if (result && Array.isArray(result) && result.length > 0) {
+        setDynamicQuiz(result);
+        toast.success(`Success! Generated a 20-question Master Quiz.`);
+      } else {
+        throw new Error("Empty quiz result");
+      }
+    } catch (err) {
+      console.error("Mastery quiz error:", err);
+      toast.error("Failed to generate Master Quiz.");
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   const generateQuiz = async () => {
@@ -194,9 +298,45 @@ const Revision = () => {
 
   return (
     <div style={{ padding: "20px" }}>
-      <h2 style={{ fontSize: "24px", fontWeight: "600", color: textColor, marginBottom: "20px" }}>
-        Advanced AI Revision
-      </h2>
+      <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "24px" }}>
+        <h2 style={{ fontSize: "28px", fontWeight: "800", color: textColor, margin: 0 }}>
+          Revision Dashboard
+        </h2>
+        <div 
+          title="Select course materials or upload PDFs to generate context-aware AI practice quizzes. Tip: Combine different documents for comprehensive tests."
+          style={{ 
+            width: "24px",
+            height: "24px",
+            borderRadius: "50%",
+            background: "color-mix(in srgb, var(--primary), transparent 90%)", 
+            color: "var(--primary)", 
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            cursor: "help",
+            border: "1px solid color-mix(in srgb, var(--primary), transparent 80%)",
+            transition: "all 0.2s"
+          }}
+          onMouseEnter={e => {
+            e.currentTarget.style.background = "var(--primary)";
+            e.currentTarget.style.color = "white";
+          }}
+          onMouseLeave={e => {
+            e.currentTarget.style.background = "color-mix(in srgb, var(--primary), transparent 90%)";
+            e.currentTarget.style.color = "var(--primary)";
+          }}
+        >
+          <HelpCircle size={14} />
+        </div>
+        <input 
+          type="file" 
+          ref={fileInputRef} 
+          onChange={handleLocalFileAdd} 
+          multiple 
+          accept=".pdf,.doc,.docx,.txt" 
+          style={{ display: "none" }} 
+        />
+      </div>
       
       <div style={{
         display: "grid",
@@ -207,266 +347,215 @@ const Revision = () => {
         {/* Left Column: Management & Selection */}
         <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
           
-          {/* File Selection Card */}
+          {/* Unified Study Configuration Card */}
           <div style={{
-            background: "hsl(var(--card) / 0.7)",
+            background: "color-mix(in srgb, var(--card), transparent 30%)",
             backdropFilter: "blur(12px)",
-            borderRadius: "16px",
-            padding: "24px",
-            border: `1px solid hsl(var(--border) / 0.5)`,
-            color: textColor
+            borderRadius: "24px",
+            padding: "20px",
+            border: `1px solid color-mix(in srgb, var(--border), transparent 50%)`,
+            color: textColor,
+            display: "flex",
+            flexDirection: "column",
+            gap: "16px",
+            boxShadow: "0 20px 60px rgba(0,0,0,0.15)",
           }}>
-            <h3 style={{ fontSize: "16px", fontWeight: "700", marginBottom: "16px", display: "flex", alignItems: "center", gap: "8px" }}>
-              <FileText size={18} color="hsl(var(--primary))" /> Select Materials
-            </h3>
-            
-            <div style={{ display: "flex", gap: "10px", marginBottom: "20px" }}>
-              <button 
-                onClick={() => fileInputRef.current?.click()}
-                style={{
-                  flex: 1,
-                  padding: "10px",
-                  background: "hsl(var(--primary) / 0.1)",
-                  color: "hsl(var(--primary))",
-                  border: "1px dashed hsl(var(--primary))",
-                  borderRadius: "10px",
-                  fontSize: "13px",
-                  fontWeight: "600",
-                  cursor: "pointer",
-                  transition: "all 0.2s"
-                }}
-              >
-                + Local File
-              </button>
-              <button 
-                onClick={() => setShowDocPicker(!showDocPicker)}
-                style={{
-                  flex: 1,
-                  padding: "10px",
-                  background: "hsl(var(--secondary) / 0.1)",
-                  color: "hsl(var(--secondary))",
-                  border: "1px dashed hsl(var(--secondary))",
-                  borderRadius: "10px",
-                  fontSize: "13px",
-                  fontWeight: "600",
-                  cursor: "pointer",
-                  transition: "all 0.2s"
-                }}
-              >
-                + Classroom
-              </button>
-            </div>
-
-            <input 
-              type="file" 
-              ref={fileInputRef} 
-              onChange={handleLocalFileAdd}
-              multiple
-              accept=".txt,.pdf,.docx"
-              style={{ display: "none" }} 
-            />
-
-            {/* Doc Picker Dropdown - NOW ACCORDION */}
-            {showDocPicker && (
-              <div style={{
-                marginBottom: "16px",
-                background: "hsl(var(--muted) / 0.15)",
-                borderRadius: "12px",
-                border: `1px solid hsl(var(--border) / 0.5)`,
-                maxHeight: "350px",
-                overflowY: "auto",
-                padding: "12px",
-                textAlign: "left",
-                boxShadow: "inset 0 2px 8px rgba(0,0,0,0.1)"
-              }}>
-                {availableDocs.length === 0 ? (
-                  <div style={{ padding: "16px", textAlign: "center", fontSize: "12px", color: subColor }}>No docs found</div>
-                ) : (
-                  Object.entries(
-                    availableDocs.reduce((acc, doc) => {
-                      const course = doc.courseName || "Other";
-                      if (!acc[course]) acc[course] = [];
-                      acc[course].push(doc);
-                      return acc;
-                    }, {} as Record<string, any[]>)
-                  ).map(([course, docs]: [string, any[]]) => {
-                    const isExpanded = !!expandedCourses[course];
-                    return (
-                      <div key={course} style={{ marginBottom: "8px" }}>
-                        <div 
-                          onClick={() => toggleCourse(course)}
-                          style={{ 
-                            padding: "10px 14px", 
-                            fontSize: "13px", 
-                            fontWeight: "700", 
-                            color: isExpanded ? "hsl(var(--secondary))" : textColor, 
-                            background: isExpanded ? "hsl(var(--secondary) / 0.1)" : "hsl(var(--muted) / 0.1)", 
-                            borderRadius: "10px", 
-                            cursor: "pointer",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "space-between",
-                            transition: "all 0.2s"
-                          }}
-                        >
-                          <span>{course}</span>
-                          <ChevronDown size={14} style={{ transform: isExpanded ? "rotate(180deg)" : "none", transition: "transform 0.2s" }} />
-                        </div>
-                        
-                        {isExpanded && (docs.length > 0) && (
-                          <div style={{ padding: "4px 6px", display: "flex", flexDirection: "column", gap: "4px", marginTop: "4px" }}>
-                            {docs.map((doc, idx) => {
-                              let effectiveId = doc.id;
-                              if (!effectiveId && doc.url && doc.url.includes("drive.google.com")) {
-                                const match = doc.url.match(/\/d\/([^\/]+)/) || doc.url.match(/id=([^&]+)/);
-                                if (match) effectiveId = match[1];
-                              }
-                              const isSelected = !!selectedDriveFiles.find(f => f.id === effectiveId);
-                              
-                              return (
-                                <div 
-                                  key={idx}
-                                  onClick={() => {
-                                    if (effectiveId && !isSelected) {
-                                      setSelectedDriveFiles(prev => [...prev, {id: effectiveId, name: doc.name}]);
-                                    }
-                                  }}
-                                  style={{ 
-                                    padding: "8px 12px", 
-                                    fontSize: "12px", 
-                                    cursor: isSelected ? "default" : "pointer", 
-                                    borderRadius: "8px", 
-                                    background: isSelected ? "hsl(var(--secondary) / 0.15)" : "transparent",
-                                    color: isSelected ? "hsl(var(--secondary))" : textColor,
-                                    border: isSelected ? "1px solid hsl(var(--secondary) / 0.3)" : "1px solid transparent",
-                                    display: "flex",
-                                    alignItems: "center",
-                                    gap: "8px",
-                                    transition: "all 0.2s" 
-                                  }}
-                                  onMouseEnter={e => { if(!isSelected) e.currentTarget.style.background = "hsl(var(--muted)/0.2)"; }}
-                                  onMouseLeave={e => { if(!isSelected) e.currentTarget.style.background = "transparent"; }}
-                                >
-                                  {isSelected ? <CheckCircle size={12} /> : <div style={{ width: "6px", height: "6px", borderRadius: "50%", background: "hsl(var(--primary))", opacity: 0.5 }} />}
-                                  <span style={{ flex: 1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{doc.name}</span>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })
-                )}
-              </div>
-            )}
-
-            {/* Selection List */}
-            <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-              {[...selectedLocalFiles, ...selectedDriveFiles].length === 0 && (
-                <div style={{ textAlign: "center", padding: "20px", fontSize: "13px", color: subColor, border: `1px solid hsl(var(--border) / 0.3)`, borderRadius: "10px" }}>
-                  No materials selected yet
-                </div>
-              )}
-              {selectedLocalFiles.map((f, i) => (
-                <div key={`local-${i}`} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 12px", background: "hsl(var(--muted) / 0.15)", borderRadius: "8px", border: `1px solid hsl(var(--border) / 0.3)` }}>
-                  <span style={{ fontSize: "12px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "200px" }}>{f.name}</span>
-                  <Trash2 size={14} color="hsl(var(--destructive))" style={{ cursor: "pointer" }} onClick={() => removeLocalFile(i)} />
-                </div>
-              ))}
-              {selectedDriveFiles.map((f, i) => (
-                <div key={`drive-${i}`} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 12px", background: "hsl(var(--secondary) / 0.15)", borderRadius: "8px", border: `1px solid hsl(var(--secondary) / 0.3)` }}>
-                  <span style={{ fontSize: "12px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "200px", color: "hsl(var(--secondary))" }}>{f.name}</span>
-                  <Trash2 size={14} color="hsl(var(--destructive))" style={{ cursor: "pointer" }} onClick={() => removeDriveFile(f.id)} />
-                </div>
+            {/* Tab Switcher */}
+            <div style={{ 
+              display: 'flex', 
+              background: 'color-mix(in srgb, var(--muted), transparent 70%)', 
+              padding: '4px', 
+              borderRadius: '12px',
+              border: `1px solid ${uiBorder}`
+            }}>
+              {[
+                { id: 'custom', label: 'Custom Session', icon: FileText, color: 'var(--secondary)' },
+                { id: 'master', label: 'Master Quiz', icon: Sparkles, color: 'var(--primary)' }
+              ].map(tab => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id as any)}
+                  style={{
+                    flex: 1,
+                    padding: '8px 12px',
+                    borderRadius: '8px',
+                    border: 'none',
+                    background: activeTab === tab.id ? 'white' : 'transparent',
+                    color: activeTab === tab.id ? tab.color : subColor,
+                    fontSize: '12px',
+                    fontWeight: '800',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '6px',
+                    boxShadow: activeTab === tab.id ? '0 4px 12px rgba(0,0,0,0.05)' : 'none',
+                    transition: 'all 0.2s'
+                  }}
+                >
+                  <tab.icon size={14} />
+                  {tab.label}
+                </button>
               ))}
             </div>
-          </div>
 
-          {/* Settings Card */}
-          <div style={{
-            background: "hsl(var(--card) / 0.7)",
-            backdropFilter: "blur(12px)",
-            borderRadius: "16px",
-            padding: "24px",
-            border: `1px solid hsl(var(--border) / 0.5)`,
-            color: textColor
-          }}>
-            <h3 style={{ fontSize: "16px", fontWeight: "700", marginBottom: "16px", display: "flex", alignItems: "center", gap: "8px" }}>
-              <Settings size={18} color="hsl(var(--secondary))" /> Quiz Settings
-            </h3>
-            
-            <div style={{ marginBottom: "20px" }}>
-              <label style={{ display: "block", fontSize: "13px", fontWeight: "600", marginBottom: "8px opacity: 0.8" }}>Difficulty Level</label>
-              <div style={{ display: "flex", gap: "6px" }}>
-                {["Easy", "Medium", "Hard"].map(lv => (
-                  <button
-                    key={lv}
-                    onClick={() => setDifficulty(lv)}
-                    style={{
-                      flex: 1,
-                      padding: "8px",
-                      borderRadius: "8px",
-                      fontSize: "12px",
-                      fontWeight: "600",
-                      cursor: "pointer",
-                      border: difficulty === lv ? "2px solid hsl(var(--secondary))" : `1px solid hsl(var(--border) / 0.5)`,
-                      background: difficulty === lv ? "hsl(var(--secondary) / 0.1)" : "transparent",
-                      color: difficulty === lv ? "hsl(var(--secondary))" : textColor,
-                      transition: "all 0.2s"
-                    }}
-                  >
-                    {lv}
+            {activeTab === 'master' ? (
+              <motion.section 
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                style={{ display: "flex", flexDirection: "column", gap: "12px" }}
+              >
+                <select
+                  value={selectedCourseId}
+                  onChange={e => setSelectedCourseId(e.target.value)}
+                  style={{ width: "100%", padding: "12px", background: "var(--background)", border: `1px solid ${uiBorder}`, borderRadius: "10px", fontSize: "13px", color: textColor, fontWeight: "600" }}
+                >
+                  <option value="">Select Course...</option>
+                  {filteredCourses.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>
+                
+                <div style={{ display: "flex", gap: "10px" }}>
+                  <div style={{ flex: 1, display: "flex", gap: "4px", background: 'color-mix(in srgb, var(--muted), transparent 80%)', padding: '4px', borderRadius: '10px' }}>
+                    {["Medium", "Hard"].map(lv => (
+                      <button key={lv} onClick={() => setMasterDifficulty(lv)} style={{
+                        flex: 1, padding: "8px", fontSize: "11px", fontWeight: "800", borderRadius: "6px", cursor: "pointer",
+                        background: masterDifficulty === lv ? "var(--primary)" : "transparent",
+                        color: masterDifficulty === lv ? "white" : subColor,
+                        border: 'none', transition: "all 0.2s"
+                      }}>
+                        {lv === "Hard" ? "🔥 Master" : "⭐ Normal"}
+                      </button>
+                    ))}
+                  </div>
+                  <button onClick={handleGenerateMasteryQuiz} disabled={!selectedCourseId || isGenerating} style={{
+                    flex: 1, padding: "12px", background: isGenerating ? "var(--muted)" : "linear-gradient(135deg, var(--secondary), var(--primary))",
+                    color: "white", border: "none", borderRadius: "10px", fontSize: "12px", fontWeight: "900", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "8px"
+                  }}>
+                    {isGenerating ? <Loader2 size={14} className="animate-spin" /> : <GraduationCap size={16} />}
+                    GENERATE 50Q
                   </button>
-                ))}
-              </div>
-            </div>
+                </div>
+              </motion.section>
+            ) : (
+              <motion.section 
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                style={{ display: "flex", flexDirection: "column", gap: "16px" }}
+              >
+                <div style={{ display: "flex", gap: "8px" }}>
+                  <button onClick={() => fileInputRef.current?.click()} style={{ flex: 1, padding: "10px", background: "color-mix(in srgb, var(--primary), transparent 94%)", color: "var(--primary)", border: "1px dashed var(--primary)", borderRadius: "10px", fontSize: "12px", fontWeight: "800", cursor: "pointer", display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+                    <Plus size={14} /> Documents
+                  </button>
+                  <button onClick={() => setShowDocPicker(!showDocPicker)} style={{ flex: 1, padding: "10px", background: "color-mix(in srgb, var(--secondary), transparent 94%)", color: "var(--secondary)", border: "1px dashed var(--secondary)", borderRadius: "10px", fontSize: "12px", fontWeight: "800", cursor: "pointer", display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+                    <Database size={14} /> Classroom
+                  </button>
+                </div>
 
-            <div style={{ marginBottom: "24px" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
-                <label style={{ fontSize: "13px", fontWeight: "600", opacity: 0.8 }}>Questions</label>
-                <span style={{ fontSize: "13px", fontWeight: "700", color: "hsl(var(--secondary))" }}>{questionCount}</span>
-              </div>
-              <input 
-                type="range" 
-                min="5" 
-                max="15" 
-                step="1"
-                value={questionCount}
-                onChange={(e) => setQuestionCount(parseInt(e.target.value))}
-                style={{ width: "100%", accentColor: "hsl(var(--secondary))", cursor: "pointer" }}
-              />
-            </div>
+                {showDocPicker && (
+                  <div style={{ background: "color-mix(in srgb, var(--muted), transparent 92%)", borderRadius: "12px", maxHeight: "180px", overflowY: "auto", padding: "12px", border: `1px solid ${uiBorder}` }}>
+                    {Object.entries(availableDocs.reduce((acc, doc) => {
+                      const c = doc.courseName || "Other";
+                      if (!acc[c]) acc[c] = []; acc[c].push(doc); return acc;
+                    }, {} as Record<string, any[]>)
+                    ).map(([course, docs]) => {
+                      const isExpanded = !!expandedCourses[course];
+                      return (
+                        <div key={course} style={{ marginBottom: "6px" }}>
+                          <div onClick={() => toggleCourse(course)} style={{ padding: "8px 12px", fontSize: "12px", fontWeight: "900", borderRadius: "8px", background: isExpanded ? "color-mix(in srgb, var(--secondary), transparent 85%)" : "transparent", color: isExpanded ? "var(--secondary)" : textColor, cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                            <span>{course}</span> <ChevronDown size={14} style={{ transform: isExpanded ? "rotate(180deg)" : "none" }} />
+                          </div>
+                          {isExpanded && (
+                            <div style={{ padding: "4px 0", display: "flex", flexDirection: "column", gap: "4px" }}>
+                              {docs.map((doc, idx) => {
+                                let effectiveId = doc.id;
+                                if (!effectiveId && doc.url?.includes("drive.google.com")) {
+                                  const match = doc.url.match(/\/d\/([^\/]+)/) || doc.url.match(/id=([^&]+)/);
+                                  if (match) effectiveId = match[1];
+                                }
+                                const isSelected = !!selectedDriveFiles.find(f => f.id === effectiveId);
+                                return (
+                                  <div key={idx} onClick={() => { if (effectiveId && !isSelected) setSelectedDriveFiles(prev => [...prev, {id: effectiveId, name: doc.name}]); }} style={{ padding: "8px 12px", fontSize: "11px", borderRadius: "8px", cursor: isSelected ? "default" : "pointer", background: isSelected ? "color-mix(in srgb, var(--secondary), transparent 90%)" : "transparent", color: isSelected ? "var(--secondary)" : textColor, display: "flex", alignItems: "center", gap: "8px" }}>
+                                    {isSelected ? <CheckCircle size={12} /> : <div style={{ width: "4px", height: "4px", borderRadius: "50%", background: "var(--primary)", opacity: 0.5 }} />}
+                                    <span style={{ flex: 1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{doc.name}</span>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
 
-            <button 
-              onClick={generateQuiz}
-              disabled={isGenerating || (selectedLocalFiles.length === 0 && selectedDriveFiles.length === 0)}
-              style={{
-                width: "100%",
-                padding: "14px",
-                background: isGenerating ? "hsl(var(--muted) / 0.5)" : "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))",
-                color: "hsl(var(--primary-foreground))",
-                border: "none",
-                borderRadius: "12px",
-                fontSize: "15px",
-                fontWeight: "700",
-                cursor: (isGenerating || (selectedLocalFiles.length === 0 && selectedDriveFiles.length === 0)) ? "not-allowed" : "pointer",
-                transition: "all 0.2s",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: "10px",
-                boxShadow: "0 4px 15px rgba(0,0,0,0.1)"
-              }}
-            >
-              {isGenerating ? <Loader2 size={18} className="spin-animation" style={{ animation: "spin 1s linear infinite" }} /> : "✨ Generate Advanced Quiz"}
-            </button>
+                <div style={{ display: "flex", overflowX: 'auto', gap: "8px", padding: "4px", minHeight: "32px", scrollbarWidth: 'none' }}>
+                  {[...selectedLocalFiles, ...selectedDriveFiles].map((f, i) => (
+                    <div key={i} style={{ flexShrink: 0, display: "flex", alignItems: "center", gap: "6px", padding: "6px 10px", background: "white", borderRadius: "12px", fontSize: "10px", color: "var(--foreground)", border: `1px solid ${uiBorder}`, fontWeight: "800" }}>
+                      <span style={{ maxWidth: "100px", overflow: "hidden", textOverflow: "ellipsis" }}>{f.name}</span>
+                      <Trash2 size={12} style={{ cursor: "pointer", opacity: 0.6 }} onClick={() => (f as File).lastModified ? removeLocalFile(i) : removeDriveFile((f as any).id)} />
+                    </div>
+                  ))}
+                  {[...selectedLocalFiles, ...selectedDriveFiles].length === 0 && <p style={{ margin: "auto", fontSize: "11px", color: subColor, opacity: 0.5 }}>No items staged</p>}
+                </div>
+
+                <div style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr", gap: "16px" }}>
+                  <div>
+                    <label style={{ display: "block", fontSize: "10px", fontWeight: "900", marginBottom: "6px", opacity: 0.6, letterSpacing: "1px", textTransform: 'uppercase' }}>Difficulty</label>
+                    <div style={{ display: "flex", gap: "4px", background: 'color-mix(in srgb, var(--muted), transparent 80%)', padding: '3px', borderRadius: '8px' }}>
+                      {["Easy", "Med", "Hard"].map(lv => (
+                        <button key={lv} onClick={() => setDifficulty(lv === "Med" ? "Medium" : lv)} style={{ 
+                          flex: 1, padding: "6px", borderRadius: "6px", fontSize: "10px", fontWeight: "900", cursor: "pointer", 
+                          border: 'none',
+                          background: (difficulty === lv || (difficulty === "Medium" && lv === "Med")) ? "var(--secondary)" : "transparent", 
+                          color: (difficulty === lv || (difficulty === "Medium" && lv === "Med")) ? "white" : subColor,
+                          transition: "all 0.2s"
+                        }}>
+                          {lv}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: "4px" }}>
+                      <label style={{ fontSize: "10px", fontWeight: "900", opacity: 0.6, letterSpacing: "1px", textTransform: 'uppercase' }}>Count</label>
+                      <span style={{ fontSize: "14px", fontWeight: "900", color: "var(--secondary)" }}>{questionCount}</span>
+                    </div>
+                    <input 
+                      type="range" min="5" max="30" step="1" 
+                      value={questionCount} 
+                      onChange={(e) => setQuestionCount(parseInt(e.target.value))} 
+                      style={{ width: "100%", accentColor: "var(--secondary)", cursor: "pointer", height: "4px" }} 
+                    />
+                  </div>
+                </div>
+
+                <button onClick={generateQuiz} disabled={isGenerating || (selectedLocalFiles.length === 0 && selectedDriveFiles.length === 0)} style={{
+                  width: "100%", padding: "14px", background: isGenerating ? "var(--muted)" : "linear-gradient(135deg, var(--primary), var(--secondary))",
+                  color: "white", border: "none", borderRadius: "12px", fontSize: "13px", fontWeight: "900", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", boxShadow: "0 8px 16px color-mix(in srgb, var(--primary), transparent 80%)"
+                }}>
+                  {isGenerating ? <Loader2 size={16} className="animate-spin" /> : <><Cpu size={16} /> START SESSION</>}
+                </button>
+              </motion.section>
+            )}
           </div>
+
+          <RevisionQAHistory onOpenSession={openQASession} onNewChat={startNewQA} />
         </div>
 
-        {/* Right Column: Quiz Display */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
-          <PracticeQuiz dynamicQuestions={dynamicQuiz} />
+        {/* Right Column: Quiz Display & Notes - FULL HEIGHT STRETCH */}
+        <div style={{ display: "flex", flexDirection: "column", gap: "24px", flex: 1 }}>
+          <div style={{ 
+            flex: 1, 
+            display: "flex", 
+            flexDirection: "column", 
+            background: "color-mix(in srgb, var(--card), transparent 40%)",
+            borderRadius: "32px",
+            border: `1px solid color-mix(in srgb, var(--border), transparent 50%)`,
+            overflow: "hidden"
+          }}>
+            <PracticeQuiz dynamicQuestions={dynamicQuiz} hideMastery={true} />
+          </div>
           <QuickRevisionNotes />
         </div>
       </div>
@@ -485,7 +574,7 @@ const Revision = () => {
               right: 0,
               bottom: 0,
               zIndex: 9999,
-              background: "hsl(var(--background) / 0.7)",
+              background: "color-mix(in srgb, var(--background), transparent 30%)",
               backdropFilter: "blur(12px)",
               display: "flex",
               flexDirection: "column",
@@ -508,13 +597,13 @@ const Revision = () => {
               style={{
                 width: "120px",
                 height: "120px",
-                background: "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))",
+                background: "linear-gradient(135deg, var(--primary), var(--secondary))",
                 borderRadius: "30%",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 position: "relative",
-                boxShadow: "0 0 50px hsl(var(--primary) / 0.4)",
+                boxShadow: "0 0 50px color-mix(in srgb, var(--primary), transparent 60%)",
                 marginBottom: "40px"
               }}
             >
@@ -522,7 +611,7 @@ const Revision = () => {
                 position: "absolute",
                 top: -20,
                 right: -20,
-                color: "hsl(var(--secondary))"
+                color: "var(--secondary)"
               }}>
                 <motion.div animate={{ y: [0, -10, 0], opacity: [0, 1, 0] }} transition={{ duration: 2, repeat: Infinity }}>
                   <Sparkles size={32} />
@@ -541,14 +630,14 @@ const Revision = () => {
                     position: "absolute",
                     width: "140px",
                     height: "140px",
-                    border: "1px solid hsl(var(--border) / 0.2)",
+                    border: "1px solid color-mix(in srgb, var(--border), transparent 80%)",
                     borderRadius: "50%"
                   }}
                 >
                   <div style={{
                     width: "6px",
                     height: "6px",
-                    background: i % 2 === 0 ? "hsl(var(--primary))" : "hsl(var(--secondary))",
+                    background: i % 2 === 0 ? "var(--primary)" : "var(--secondary)",
                     borderRadius: "50%",
                     position: "absolute",
                     top: "50%",
@@ -563,24 +652,57 @@ const Revision = () => {
               initial={{ y: 20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: -20, opacity: 0 }}
-              style={{ marginBottom: "10px" }}
+              style={{ marginBottom: "20px" }}
             >
-              <h2 style={{ fontSize: "28px", fontWeight: "800", color: textColor, margin: 0 }}>
+              <h2 style={{ fontSize: "28px", fontWeight: "800", color: textColor, margin: "0 0 8px 0" }}>
                 {statuses[statusIndex]}
               </h2>
             </motion.div>
             
-            <p style={{ color: subColor, fontSize: "16px", fontWeight: "500", maxWidth: "400px" }}>
-              Our AI is processing your course materials to create a tailored mastery challenge just for you.
+            {/* Progress Bar */}
+            <div style={{
+              width: "100%",
+              maxWidth: "400px",
+              height: "10px",
+              background: "color-mix(in srgb, var(--border), transparent 80%)",
+              borderRadius: "5px",
+              overflow: "hidden",
+              marginBottom: "30px",
+              border: `1px solid ${uiBorder}`
+            }}>
+              <motion.div 
+                initial={{ width: 0 }}
+                animate={{ width: `${generationProgress}%` }}
+                style={{
+                  height: "100%",
+                  background: "linear-gradient(90deg, var(--primary), var(--secondary))",
+                  boxShadow: "0 0 15px var(--primary)"
+                }}
+              />
+            </div>
+
+            <p style={{ color: subColor, fontSize: "14px", fontWeight: "500", maxWidth: "450px" }}>
+              Creating 50 high-fidelity questions requires multi-layer semantic scanning of all course materials. Please stay on this screen.
             </p>
 
             <div style={{ marginTop: "40px", display: "flex", gap: "10px" }}>
-              <Cpu size={20} color="hsl(var(--primary))" className="spin-animation" style={{ animation: "spin 3s linear infinite" }} />
+              <Cpu size={20} color="var(--primary)" className="spin-animation" style={{ animation: "spin 3s linear infinite" }} />
               <span style={{ fontSize: "14px", fontWeight: "700", opacity: 0.6, letterSpacing: "2px", textTransform: "uppercase" }}>
-                Quantum Synthesis in Progress
+                Processing {generationProgress}% Complete
               </span>
             </div>
           </motion.div>
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {showQA && (
+          <RevisionQA 
+            files={selectedLocalFiles}
+            fileIds={selectedDriveFiles.map(f => f.id)}
+            isOpen={showQA}
+            onClose={() => setShowQA(false)}
+            activeSessionId={activeSessionId}
+          />
         )}
       </AnimatePresence>
     </div>

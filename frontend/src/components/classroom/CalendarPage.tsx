@@ -60,10 +60,10 @@ const CalendarPage = () => {
     return true;
   });
 
-  const bg = "hsl(var(--card) / 0.8)";
-  const border = "hsl(var(--border) / 0.5)";
-  const textColor = "hsl(var(--foreground))";
-  const subColor = "hsl(var(--muted-foreground))";
+  const bg = "color-mix(in srgb, var(--card), transparent 20%)";
+  const border = "color-mix(in srgb, var(--border), transparent 50%)";
+  const textColor = "var(--foreground)";
+  const subColor = "var(--muted-foreground)";
 
   // Data for Analyst features
   const monthTrend = calculateMonthlyTrend(currentUser?.streakCalendar);
@@ -89,7 +89,7 @@ const CalendarPage = () => {
           <div style={{ display: "flex", gap: "10px" }}>
             <button 
               onClick={() => handleDateSelect(todayISO)}
-              style={{ padding: "8px 16px", borderRadius: "10px", border: `2px solid hsl(var(--primary) / 0.5)`, background: "hsl(var(--primary) / 0.1)", color: "hsl(var(--primary))", cursor: "pointer", fontSize: "13px", fontWeight: "800", transition: "all 0.2s" }}
+              style={{ padding: "8px 16px", borderRadius: "10px", border: `2px solid color-mix(in srgb, var(--primary), transparent 50%)`, background: "color-mix(in srgb, var(--primary), transparent 90%)", color: "var(--primary)", cursor: "pointer", fontSize: "13px", fontWeight: "800", transition: "all 0.2s" }}
             >
               Today
             </button>
@@ -121,8 +121,8 @@ const CalendarPage = () => {
         {/* ── ANALYST STAT CARDS ──────────────────────────────── */}
         <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
           {[
-            { label: "Efficiency", val: `${efficiency}%`, icon: <Target size={18} />, color: "hsl(var(--primary))" },
-            { label: "Momentum", val: `${streak} Days`, icon: <Zap size={18} />, color: "hsl(var(--secondary))" },
+            { label: "Efficiency", val: `${efficiency}%`, icon: <Target size={18} />, color: "var(--primary)" },
+            { label: "Momentum", val: `${streak} Days`, icon: <Zap size={18} />, color: "var(--secondary)" },
             { label: "Month Peak", val: `${maxSessions} Sessions`, icon: <TrendingUp size={18} />, color: "hsl(262, 83%, 58%)" }
           ].map((stat, i) => (
             <div key={i} style={{ background: bg, padding: "16px 20px", borderRadius: "20px", border: `1px solid ${border}`, display: "flex", alignItems: "center", gap: "14px", minWidth: "160px", flex: "1" }}>
@@ -142,14 +142,14 @@ const CalendarPage = () => {
           <span style={{ fontSize: "14px", fontWeight: "800", color: subColor, display: "flex", alignItems: "center", gap: "8px" }}>
             <TrendingUp size={16} /> 30-Day Productivity Wave
           </span>
-          <span style={{ fontSize: "12px", fontWeight: "700", color: "hsl(var(--primary))", opacity: 0.8 }}>Real-time Analysis</span>
+          <span style={{ fontSize: "12px", fontWeight: "700", color: "var(--primary)", opacity: 0.8 }}>Real-time Analysis</span>
         </div>
         <div style={{ height: "100px", width: "100%" }}>
           <svg viewBox="0 0 300 100" preserveAspectRatio="none" style={{ width: '100%', height: '100%', overflow: 'visible' }}>
             <defs>
               <linearGradient id="waveGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0.4" />
-                <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity="0" />
+                <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.4" />
+                <stop offset="100%" stopColor="var(--primary)" stopOpacity="0" />
               </linearGradient>
             </defs>
             <path 
@@ -159,7 +159,7 @@ const CalendarPage = () => {
             <path 
               d={`M 0 ${100 - (monthTrend[0].sessions / maxSessions) * 80} ${monthTrend.map((d, i) => `L ${i * (300/29)} ${100 - (d.sessions / maxSessions) * 80}`).join(' ')}`} 
               fill="none" 
-              stroke="hsl(var(--primary))" 
+              stroke="var(--primary)" 
               strokeWidth="3" 
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -191,7 +191,7 @@ const CalendarPage = () => {
                     <button
                       key={f}
                       onClick={() => setFilter(f as any)}
-                      style={{ background: "none", border: "none", color: filter === f ? "hsl(var(--primary))" : subColor, fontSize: "12px", fontWeight: "700", cursor: "pointer", padding: 0 }}
+                      style={{ background: "none", border: "none", color: filter === f ? "var(--primary)" : subColor, fontSize: "12px", fontWeight: "700", cursor: "pointer", padding: 0 }}
                     >
                       {f.charAt(0).toUpperCase() + f.slice(1)}
                     </button>
@@ -200,14 +200,14 @@ const CalendarPage = () => {
               </div>
               <button
                 onClick={() => { setShowAddTask(s => !s); setNewTaskDate(selectedDate || todayISO); }}
-                style={{ background: "hsl(var(--primary))", border: "none", borderRadius: "10px", width: "36px", height: "36px", cursor: "pointer", color: "white", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.2s" }}
+                style={{ background: "var(--primary)", border: "none", borderRadius: "10px", width: "36px", height: "36px", cursor: "pointer", color: "white", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.2s" }}
               >
                 {showAddTask ? <X size={20} /> : <Plus size={20} />}
               </button>
             </div>
 
             {showAddTask && (
-              <div style={{ background: "hsl(var(--primary) / 0.1)", borderRadius: "12px", padding: "16px", border: "1px solid hsl(var(--primary) / 0.2)", marginBottom: "20px" }}>
+              <div style={{ background: "color-mix(in srgb, var(--primary), transparent 90%)", borderRadius: "12px", padding: "16px", border: "1px solid color-mix(in srgb, var(--primary), transparent 80%)", marginBottom: "20px" }}>
                 <input
                   autoFocus
                   type="text"
@@ -218,21 +218,21 @@ const CalendarPage = () => {
                   style={{ width: "100%", background: "none", border: "none", color: textColor, fontSize: "14px", fontWeight: "600", outline: "none", marginBottom: "12px" }}
                 />
                 <div style={{ display: "flex", justifyContent: "flex-end" }}>
-                  <button onClick={handleAddTask} style={{ background: "hsl(var(--primary))", color: "white", border: "none", borderRadius: "6px", padding: "6px 14px", fontSize: "12px", fontWeight: "700", cursor: "pointer" }}>Add Task</button>
+                  <button onClick={handleAddTask} style={{ background: "var(--primary)", color: "white", border: "none", borderRadius: "6px", padding: "6px 14px", fontSize: "12px", fontWeight: "700", cursor: "pointer" }}>Add Task</button>
                 </div>
               </div>
             )}
 
             <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
               {filteredTasks.map((t: any) => (
-                <div key={t.id} style={{ display: "flex", alignItems: "center", gap: "12px", padding: "12px", borderRadius: "12px", background: "hsl(var(--muted) / 0.1)", border: `1px solid ${border}` }}>
-                  <button onClick={() => toggleTaskComplete(t.id)} style={{ background: "none", border: "none", cursor: "pointer", padding: 0, color: t.completed ? "hsl(var(--primary))" : subColor }}>
+                <div key={t.id} style={{ display: "flex", alignItems: "center", gap: "12px", padding: "12px", borderRadius: "12px", background: "color-mix(in srgb, var(--muted), transparent 90%)", border: `1px solid ${border}` }}>
+                  <button onClick={() => toggleTaskComplete(t.id)} style={{ background: "none", border: "none", cursor: "pointer", padding: 0, color: t.completed ? "var(--primary)" : subColor }}>
                     {t.completed ? <CheckCircle2 size={18} /> : <Circle size={18} />}
                   </button>
                   <span style={{ flex: 1, fontSize: "14px", fontWeight: "600", color: t.completed ? subColor : textColor, textDecoration: t.completed ? "line-through" : "none" }}>
                     {t.title}
                   </span>
-                  <button onClick={() => deleteTask(t.id)} style={{ background: "none", border: "none", color: "hsl(var(--destructive) / 0.5)", cursor: "pointer", padding: "4px" }}>
+                  <button onClick={() => deleteTask(t.id)} style={{ background: "none", border: "none", color: "color-mix(in srgb, var(--destructive), transparent 50%)", cursor: "pointer", padding: "4px" }}>
                     <Trash2 size={14} />
                   </button>
                 </div>
@@ -248,7 +248,7 @@ const CalendarPage = () => {
           {/* Subject IQ Breakdown */}
           <div style={{ background: bg, padding: "24px", borderRadius: "24px", border: `1px solid ${border}` }}>
             <h4 style={{ margin: "0 0 20px 0", fontSize: "15px", fontWeight: "900", color: textColor, display: "flex", alignItems: "center", gap: "10px" }}>
-              <PieChart size={18} style={{ color: "hsl(var(--primary))" }} /> Subject IQ Breakdown
+              <PieChart size={18} style={{ color: "var(--primary)" }} /> Subject IQ Breakdown
             </h4>
             <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
               {subjectDist.map((s, idx) => (
@@ -257,7 +257,7 @@ const CalendarPage = () => {
                     <span>{s.label}</span>
                     <span style={{ color: subColor }}>{s.value} Tasks</span>
                   </div>
-                  <div style={{ height: "8px", background: "hsl(var(--muted)/0.2)", borderRadius: "4px", overflow: "hidden" }}>
+                  <div style={{ height: "8px", background: "color-mix(in srgb, var(--muted), transparent 80%)", borderRadius: "4px", overflow: "hidden" }}>
                     <div style={{ 
                       height: "100%", 
                       width: `${(s.value / (allTasks.length || 1)) * 100}%`,
@@ -279,3 +279,4 @@ const CalendarPage = () => {
 };
 
 export default CalendarPage;
+

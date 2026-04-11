@@ -83,6 +83,16 @@ public class CommunicationController {
         );
     }
 
+    // New endpoint for global notification polling
+    @GetMapping("/recent-messages")
+    public List<ChatMessage> getRecentMessages(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        if (session == null || session.getAttribute("userEmail") == null) return List.of();
+        
+        String myEmail = (String) session.getAttribute("userEmail");
+        return chatMessageRepository.findByReceiverEmail(myEmail);
+    }
+
     // 3. Send a message
     @PostMapping("/messages")
     public ChatMessage sendMessage(HttpServletRequest request, @RequestBody Map<String, String> body) {
@@ -104,6 +114,16 @@ public class CommunicationController {
     @GetMapping("/forums")
     public List<ForumTopic> getForums(@RequestParam String courseId) {
         return forumTopicRepository.findByCourseId(courseId);
+    }
+
+    // New endpoint for global reply notification polling
+    @GetMapping("/my-topics")
+    public List<ForumTopic> getMyTopics(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        if (session == null || session.getAttribute("userEmail") == null) return List.of();
+        
+        String myEmail = (String) session.getAttribute("userEmail");
+        return forumTopicRepository.findByAuthorEmail(myEmail);
     }
 
     // 5. Create a forum topic

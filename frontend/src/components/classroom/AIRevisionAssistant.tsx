@@ -56,10 +56,10 @@ const QuickRevisionNotes = () => {
     }
   };
 
-  const bg = "hsl(var(--card) / 0.8)";
-  const border = "hsl(var(--border) / 0.5)";
-  const textColor = "hsl(var(--foreground))";
-  const subColor = "hsl(var(--muted-foreground))";
+  const bg = "color-mix(in srgb, var(--card), transparent 20%)";
+  const border = "color-mix(in srgb, var(--border), transparent 50%)";
+  const textColor = "var(--foreground)";
+  const subColor = "var(--muted-foreground)";
 
   return (
     <div style={{
@@ -75,13 +75,13 @@ const QuickRevisionNotes = () => {
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <StickyNote size={18} color="hsl(var(--primary))" />
+          <StickyNote size={18} color="var(--primary)" />
           <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '700', color: textColor }}>
             Quick Revision Notes
           </h3>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ fontSize: '11px', color: saved ? 'hsl(var(--secondary))' : subColor }}>
+          <span style={{ fontSize: '11px', color: saved ? 'var(--secondary)' : subColor }}>
             {saved ? '✓ Saved' : 'Unsaved…'}
           </span>
           <button
@@ -89,12 +89,12 @@ const QuickRevisionNotes = () => {
             disabled={saved || isSimplifying}
             title="Save notes"
             style={{
-              background: saved ? 'transparent' : 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))',
-              border: saved ? `1px solid hsl(var(--border))` : 'none',
+              background: saved ? 'transparent' : 'linear-gradient(135deg, var(--primary), var(--secondary))',
+              border: saved ? `1px solid var(--border)` : 'none',
               borderRadius: '8px',
               padding: '5px 10px',
               cursor: (saved || isSimplifying) ? 'default' : 'pointer',
-              color: saved ? subColor : 'hsl(var(--primary-foreground))',
+              color: saved ? subColor : 'var(--primary-foreground)',
               fontSize: '12px',
               fontWeight: '600',
               display: 'flex',
@@ -112,12 +112,12 @@ const QuickRevisionNotes = () => {
             disabled={isSimplifying || !notes.trim()}
             title="Simplify these notes with AI"
             style={{
-              background: 'linear-gradient(135deg, hsl(var(--secondary)), hsl(var(--primary)))',
+              background: 'linear-gradient(135deg, var(--secondary), var(--primary))',
               border: 'none',
               borderRadius: '8px',
               padding: '5px 10px',
               cursor: (isSimplifying || !notes.trim()) ? 'default' : 'pointer',
-              color: 'hsl(var(--secondary-foreground))',
+              color: 'var(--secondary-foreground)',
               fontSize: '12px',
               fontWeight: '600',
               display: 'flex',
@@ -145,8 +145,8 @@ const QuickRevisionNotes = () => {
           minHeight: '200px',
           maxHeight: '380px',
           resize: 'vertical',
-          background: "hsl(var(--background) / 0.5)",
-          border: `1px solid hsl(var(--border))`,
+          background: "color-mix(in srgb, var(--background), transparent 50%)",
+          border: `1px solid var(--border)`,
           borderRadius: '10px',
           padding: '12px',
           color: textColor,
@@ -157,7 +157,7 @@ const QuickRevisionNotes = () => {
           boxSizing: 'border-box',
           transition: 'border-color 0.2s'
         }}
-        onFocus={e => { e.currentTarget.style.borderColor = 'hsl(var(--primary))'; }}
+        onFocus={e => { e.currentTarget.style.borderColor = 'var(--primary)'; }}
         onBlur={e => { e.currentTarget.style.borderColor = border; }}
       />
 
@@ -169,3 +169,4 @@ const QuickRevisionNotes = () => {
 };
 
 export default QuickRevisionNotes;
+

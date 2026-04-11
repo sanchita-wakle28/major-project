@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAppContext } from '../../context/AppContext';
-import { Brain, CheckCircle, XCircle, RotateCcw, Trophy, BookOpen, Loader2, Sparkles } from 'lucide-react';
+import { Brain, CheckCircle, XCircle, RotateCcw, Trophy, BookOpen, Loader2, Sparkles, Clock } from 'lucide-react';
 import { generateAdvancedQuiz } from '../../services/backendApi';
 import { toast } from 'sonner';
 
@@ -88,7 +88,13 @@ const SAMPLE_QUIZZES: { topic: string; questions: QuizQuestion[] }[] = [
   }
 ];
 
-const PracticeQuiz = ({ dynamicQuestions: externalDynamic }: { dynamicQuestions?: QuizQuestion[] | null }) => {
+const PracticeQuiz = ({ 
+  dynamicQuestions: externalDynamic, 
+  hideMastery = false 
+}: { 
+  dynamicQuestions?: QuizQuestion[] | null; 
+  hideMastery?: boolean;
+}) => {
   const { theme, classroomCourses, classroomAssignments, classroomAnnouncements } = useAppContext();
   
   const [dynamicQuestions, setDynamicQuestions] = useState<QuizQuestion[] | null>(externalDynamic || null);
@@ -100,6 +106,26 @@ const PracticeQuiz = ({ dynamicQuestions: externalDynamic }: { dynamicQuestions?
   const [answered, setAnswered] = useState(false);
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
+  const [timeLeft, setTimeLeft] = useState<number | null>(null);
+
+  // Timer Effect
+  useEffect(() => {
+    if (dynamicQuestions && dynamicQuestions.length >= 40 && !finished && timeLeft !== null) {
+      if (timeLeft <= 0) {
+        setFinished(true);
+        toast.error("Time's up! Master Quiz submitted.");
+        return;
+      }
+      const timer = setInterval(() => setTimeLeft(prev => (prev !== null ? prev - 1 : null)), 1000);
+      return () => clearInterval(timer);
+    }
+  }, [timeLeft, finished, dynamicQuestions]);
+
+  const formatTime = (seconds: number) => {
+    const min = Math.floor(seconds / 60);
+    const sec = seconds % 60;
+    return `${min}:${sec.toString().padStart(2, '0')}`;
+  };
 
   // Sync with external dynamic questions if provided
   useEffect(() => {
@@ -114,12 +140,16 @@ const PracticeQuiz = ({ dynamicQuestions: externalDynamic }: { dynamicQuestions?
     setAnswered(false);
     setScore(0);
     setFinished(false);
+    setTimeLeft(null);
   };
 
   useEffect(() => {
     if (dynamicQuestions) {
       setQuizIndex(0);
       resetQuiz();
+      if (dynamicQuestions.length >= 40) {
+        setTimeLeft(3600); // 1 hour for 50Q
+      }
     }
   }, [dynamicQuestions]);
 
@@ -128,10 +158,10 @@ const PracticeQuiz = ({ dynamicQuestions: externalDynamic }: { dynamicQuestions?
   const question = quiz.questions[currentQ] || quiz.questions[0];
   const total = quiz.questions.length;
 
-  const bg = "hsl(var(--card) / 0.8)";
-  const border = "hsl(var(--border) / 0.5)";
-  const textColor = "hsl(var(--foreground))";
-  const subColor = "hsl(var(--muted-foreground))";
+  const bg = "color-mix(in srgb, var(--card), transparent 20%)";
+  const border = "color-mix(in srgb, var(--border), transparent 50%)";
+  const textColor = "var(--foreground)";
+  const subColor = "var(--muted-foreground)";
 
   const handleAnswer = (idx: number) => {
     if (answered) return;
@@ -167,19 +197,19 @@ const PracticeQuiz = ({ dynamicQuestions: externalDynamic }: { dynamicQuestions?
     if (!answered) {
       return {
         ...base,
-        background: "hsl(var(--background) / 0.5)",
+        background: "color-mix(in srgb, var(--background), transparent 50%)",
         borderColor: border,
         color: textColor,
       };
     }
 
     if (idx === question.correct) {
-      return { ...base, background: 'hsl(var(--secondary) / 0.2)', borderColor: 'hsl(var(--secondary))', color: 'hsl(var(--secondary))' };
+      return { ...base, background: 'color-mix(in srgb, var(--secondary), transparent 80%)', borderColor: 'var(--secondary)', color: 'var(--secondary)' };
     }
     if (idx === selected && idx !== question.correct) {
-      return { ...base, background: 'hsl(var(--destructive) / 0.15)', borderColor: 'hsl(var(--destructive))', color: 'hsl(var(--destructive))' };
+      return { ...base, background: 'color-mix(in srgb, var(--destructive), transparent 85%)', borderColor: 'var(--destructive)', color: 'var(--destructive)' };
     }
-    return { ...base, background: "hsl(var(--muted) / 0.05)", borderColor: border, color: subColor, opacity: 0.6 };
+    return { ...base, background: "color-mix(in srgb, var(--muted), transparent 95%)", borderColor: border, color: subColor, opacity: 0.6 };
   };
 
   const handleGenerateCourseQuiz = async () => {
@@ -239,64 +269,70 @@ const PracticeQuiz = ({ dynamicQuestions: externalDynamic }: { dynamicQuestions?
 
   return (
     <div style={{ background: bg, backdropFilter: 'blur(12px)', borderRadius: '16px', padding: '20px', border: `1px solid ${border}`, display: 'flex', flexDirection: 'column', gap: '16px' }}>
-      {/* Header */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', padding: '12px', background: 'hsl(var(--primary) / 0.05)', borderRadius: '12px', border: `1px dashed ${border}` }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: textColor, fontSize: '13px', fontWeight: '700' }}>
-          <Sparkles size={14} color="hsl(var(--secondary))" />
-          Course Mastery Quiz
+      {/* Header - Only show if not hidden */}
+      {!hideMastery && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', padding: '12px', background: 'color-mix(in srgb, var(--primary), transparent 95%)', borderRadius: '12px', border: `1px dashed ${border}` }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: textColor, fontSize: '13px', fontWeight: '700' }}>
+            <Sparkles size={14} color="var(--secondary)" />
+            Course Mastery Quiz
+          </div>
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <select
+              value={selectedCourseId}
+              onChange={e => setSelectedCourseId(e.target.value)}
+              style={{
+                flex: 1,
+                background: bg,
+                border: `1px solid ${border}`,
+                borderRadius: '8px',
+                padding: '8px',
+                color: textColor,
+                fontSize: '12px',
+                outline: 'none',
+                cursor: 'pointer'
+              }}
+            >
+              <option value="">Select a Classroom Course...</option>
+              {classroomCourses.map(c => (
+                 <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+            <button
+              onClick={handleGenerateCourseQuiz}
+              disabled={!selectedCourseId || isGenerating}
+              style={{
+                padding: '0 16px',
+                background: isGenerating ? 'transparent' : 'linear-gradient(135deg, var(--secondary), var(--primary))',
+                border: isGenerating ? `1px solid ${border}` : 'none',
+                borderRadius: '8px',
+                color: 'white',
+                fontSize: '12px',
+                fontWeight: '700',
+                cursor: (!selectedCourseId || isGenerating) ? 'default' : 'pointer',
+                opacity: (!selectedCourseId || isGenerating) ? 0.5 : 1,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px'
+              }}
+            >
+              {isGenerating ? <Loader2 size={13} className="spin-animation" style={{ animation: "spin 1s linear infinite" }} /> : <BookOpen size={13} />}
+              {isGenerating ? 'Generating... (may take a minute)' : 'Generate Mastery Quiz'}
+            </button>
+          </div>
+          <p style={{ margin: 0, fontSize: '10px', color: subColor, fontWeight: '500' }}>
+            AI will scan ALL course documents to build a comprehensive assessment.
+          </p>
         </div>
-        <div style={{ display: 'flex', gap: '8px' }}>
-          <select
-            value={selectedCourseId}
-            onChange={e => setSelectedCourseId(e.target.value)}
-            style={{
-              flex: 1,
-              background: bg,
-              border: `1px solid ${border}`,
-              borderRadius: '8px',
-              padding: '8px',
-              color: textColor,
-              fontSize: '12px',
-              outline: 'none',
-              cursor: 'pointer'
-            }}
-          >
-            <option value="">Select a Classroom Course...</option>
-            {classroomCourses.map(c => (
-               <option key={c.id} value={c.id}>{c.name}</option>
-            ))}
-          </select>
-          <button
-            onClick={handleGenerateCourseQuiz}
-            disabled={!selectedCourseId || isGenerating}
-            style={{
-              padding: '0 16px',
-              background: isGenerating ? 'transparent' : 'linear-gradient(135deg, hsl(var(--secondary)), hsl(var(--primary)))',
-              border: isGenerating ? `1px solid ${border}` : 'none',
-              borderRadius: '8px',
-              color: 'white',
-              fontSize: '12px',
-              fontWeight: '700',
-              cursor: (!selectedCourseId || isGenerating) ? 'default' : 'pointer',
-              opacity: (!selectedCourseId || isGenerating) ? 0.5 : 1,
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px'
-            }}
-          >
-            {isGenerating ? <Loader2 size={13} className="spin-animation" style={{ animation: "spin 1s linear infinite" }} /> : <BookOpen size={13} />}
-            {isGenerating ? 'Generating... (may take a minute)' : 'Generate Mastery Quiz'}
-          </button>
-        </div>
-        <p style={{ margin: 0, fontSize: '10px', color: subColor, fontWeight: '500' }}>
-          AI will scan ALL course documents to build a comprehensive assessment.
-        </p>
-      </div>
+      )}
 
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Brain size={18} color="hsl(var(--primary))" />
-          <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '700', color: textColor }}>Practice Quiz</h3>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div style={{ padding: '10px', background: 'color-mix(in srgb, var(--primary), transparent 90%)', borderRadius: '12px' }}>
+            <Brain size={24} color="var(--primary)" />
+          </div>
+          <h2 style={{ fontSize: '18px', fontWeight: '900', color: textColor, letterSpacing: '-0.5px' }}>
+            {dynamicQuestions ? 'Interactive Quiz' : 'Mastery Quiz'}
+          </h2>
         </div>
         {/* Topic selector */}
         <select
@@ -304,7 +340,7 @@ const PracticeQuiz = ({ dynamicQuestions: externalDynamic }: { dynamicQuestions?
           onChange={e => { setQuizIndex(+e.target.value); resetQuiz(); }}
           disabled={!!dynamicQuestions}
           style={{
-            background: "hsl(var(--background) / 0.8)",
+            background: "color-mix(in srgb, var(--background), transparent 20%)",
             border: `1px solid ${border}`,
             borderRadius: '8px',
             padding: '4px 8px',
@@ -316,7 +352,7 @@ const PracticeQuiz = ({ dynamicQuestions: externalDynamic }: { dynamicQuestions?
           }}
         >
           {quizzesToUse.map((q, i) => (
-            <option key={i} value={i} style={{ background: "hsl(var(--card))" }}>
+            <option key={i} value={i} style={{ background: "var(--card)" }}>
               {q.topic}
             </option>
           ))}
@@ -325,39 +361,109 @@ const PracticeQuiz = ({ dynamicQuestions: externalDynamic }: { dynamicQuestions?
 
       {!finished ? (
         <>
-          {/* Progress */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <div style={{ flex: 1, height: '4px', background: "hsl(var(--muted) / 0.2)", borderRadius: '2px', overflow: 'hidden' }}>
-              <div style={{ width: `${((currentQ) / total) * 100}%`, height: '100%', background: 'linear-gradient(90deg, hsl(var(--primary)), hsl(var(--secondary)))', borderRadius: '2px', transition: 'width 0.4s ease' }} />
+          {/* Progress & Timer Area */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1 }}>
+              <div style={{ flex: 1, height: '6px', background: "color-mix(in srgb, var(--muted), transparent 85%)", borderRadius: '3px', overflow: 'hidden' }}>
+                <div style={{ width: `${((currentQ) / total) * 100}%`, height: '100%', background: 'linear-gradient(90deg, var(--primary), var(--secondary))', transition: 'width 0.4s cubic-bezier(0.4, 0, 0.2, 1)' }} />
+              </div>
+              <span style={{ fontSize: '12px', fontWeight: '800', color: subColor }}>{currentQ + 1} / {total}</span>
             </div>
-            <span style={{ fontSize: '12px', color: subColor, whiteSpace: 'nowrap' }}>{currentQ + 1} / {total}</span>
+            
+            {timeLeft !== null && (
+              <div style={{ 
+                marginLeft: '16px', 
+                padding: '6px 16px', 
+                background: timeLeft < 300 ? 'var(--destructive)' : 'color-mix(in srgb, var(--primary), transparent 90%)', 
+                color: timeLeft < 300 ? 'white' : 'var(--primary)', 
+                borderRadius: '20px', 
+                fontSize: '14px', 
+                fontWeight: '900',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                transition: 'all 0.3s'
+              }}>
+                <Clock size={18} className={timeLeft < 300 ? "animate-pulse" : ""} />
+                {formatTime(timeLeft)}
+              </div>
+            )}
           </div>
 
           {/* Question */}
-          <div style={{ background: "hsl(var(--primary) / 0.1)", borderRadius: "12px", padding: "16px", borderLeft: "3px solid hsl(var(--primary))" }}>
-            <p style={{ margin: 0, fontSize: "14px", fontWeight: "600", color: textColor, lineHeight: "1.5" }}>
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', margin: '30px 0' }}>
+            <h3 style={{ 
+              fontSize: '22px', 
+              fontWeight: '800', 
+              color: textColor, 
+              lineHeight: '1.4',
+              marginBottom: '24px'
+            }}>
               {question.question}
-            </p>
-          </div>
+            </h3>
 
-          {/* Options */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            {question.options.map((opt, idx) => (
-              <div
-                key={idx}
-                onClick={() => handleAnswer(idx)}
-                style={getOptionStyle(idx)}
-                onMouseEnter={e => { if (!answered) (e.currentTarget as HTMLElement).style.transform = 'translateX(4px)'; }}
-                onMouseLeave={e => { if (!answered) (e.currentTarget as HTMLElement).style.transform = 'translateX(0)'; }}
-              >
-                {answered && idx === question.correct && <CheckCircle size={15} color="#10b981" />}
-                {answered && idx === selected && idx !== question.correct && <XCircle size={15} color="#ef4444" />}
-                {(!answered || (idx !== question.correct && idx !== selected)) && (
-                  <span style={{ width: '15px', height: '15px', borderRadius: '50%', border: `1.5px solid ${border}`, display: 'inline-block', flexShrink: 0 }} />
-                )}
-                <span>{opt}</span>
-              </div>
-            ))}
+            <div style={{ display: 'grid', gap: '14px' }}>
+              {question.options.map((opt, i) => {
+                const isCorrect = i === question.correct;
+                const isSelected = selected === i;
+                
+                let bgColor = "color-mix(in srgb, var(--muted), transparent 90%)";
+                let bColor = "transparent";
+                if (answered) {
+                  if (isSelected) {
+                    bgColor = isCorrect ? 'color-mix(in srgb, var(--primary), transparent 85%)' : 'color-mix(in srgb, var(--destructive), transparent 85%)';
+                    bColor = isCorrect ? 'var(--primary)' : 'var(--destructive)';
+                  } else if (isCorrect) {
+                    bgColor = 'color-mix(in srgb, var(--primary), transparent 90%)';
+                    bColor = 'color-mix(in srgb, var(--primary), transparent 50%)';
+                  }
+                } else if (isSelected) {
+                  bgColor = "color-mix(in srgb, var(--secondary), transparent 85%)";
+                  bColor = "var(--secondary)";
+                }
+
+                return (
+                  <button
+                    key={i}
+                    onClick={() => handleAnswer(i)}
+                    style={{
+                      width: '100%',
+                      padding: '20px 24px',
+                      borderRadius: '16px',
+                      border: `2px solid ${bColor}`,
+                      background: bgColor,
+                      textAlign: 'left',
+                      fontSize: '16px',
+                      fontWeight: '600',
+                      color: textColor,
+                      cursor: answered ? 'default' : 'pointer',
+                      transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '12px'
+                    }}
+                  >
+                    <div style={{ 
+                      width: '28px', 
+                      height: '28px', 
+                      borderRadius: '50%', 
+                      background: 'white', 
+                      display: 'flex', 
+                      alignItems: 'center', 
+                      justifyContent: 'center',
+                      fontSize: '13px',
+                      fontWeight: '800',
+                      color: 'var(--secondary)',
+                      boxShadow: '0 2px 5px rgba(0,0,0,0.05)'
+                    }}>
+                      {String.fromCharCode(65 + i)}
+                    </div>
+                    <span style={{ flex: 1 }}>{opt}</span>
+                    {answered && isSelected && (isCorrect ? <CheckCircle size={22} color="var(--primary)" /> : <XCircle size={22} color="var(--destructive)" />)}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Next button */}
@@ -365,12 +471,12 @@ const PracticeQuiz = ({ dynamicQuestions: externalDynamic }: { dynamicQuestions?
             <button
               onClick={handleNext}
               style={{
-                padding: '11px',
-                background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))',
-                color: 'hsl(var(--primary-foreground))',
-                borderRadius: '10px',
-                fontSize: '14px',
-                fontWeight: '600',
+                padding: '16px',
+                background: 'linear-gradient(135deg, var(--primary), var(--secondary))',
+                color: 'white',
+                borderRadius: '16px',
+                fontSize: '16px',
+                fontWeight: '700',
                 cursor: 'pointer',
                 transition: 'all 0.2s',
                 border: 'none'
@@ -384,48 +490,48 @@ const PracticeQuiz = ({ dynamicQuestions: externalDynamic }: { dynamicQuestions?
         </>
       ) : (
         /* Results screen */
-        <div style={{ textAlign: 'center', padding: '10px 0' }}>
-          <Trophy size={40} color={pct >= 75 ? 'hsl(var(--secondary))' : pct >= 50 ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))'} style={{ marginBottom: '12px' }} />
-          <h3 style={{ margin: '0 0 6px 0', fontSize: '20px', fontWeight: '700', color: textColor }}>
+        <div style={{ textAlign: 'center', padding: '40px 0' }}>
+          <Trophy size={60} color={pct >= 75 ? 'var(--secondary)' : pct >= 50 ? 'var(--primary)' : 'var(--muted-foreground)'} style={{ marginBottom: '20px' }} />
+          <h3 style={{ margin: '0 0 6px 0', fontSize: '24px', fontWeight: '900', color: textColor }}>
             {pct >= 75 ? '🎉 Excellent!' : pct >= 50 ? '👍 Good effort!' : '📚 Keep practising!'}
           </h3>
-          <p style={{ margin: '0 0 4px 0', fontSize: '28px', fontWeight: '800', color: pct >= 75 ? 'hsl(var(--secondary))' : pct >= 50 ? 'hsl(var(--primary))' : 'hsl(var(--destructive))' }}>
+          <p style={{ margin: '0 0 4px 0', fontSize: '48px', fontWeight: '900', color: pct >= 75 ? 'var(--secondary)' : pct >= 50 ? 'var(--primary)' : 'var(--destructive)' }}>
             {score} / {total}
           </p>
-          <p style={{ margin: '0 0 20px 0', fontSize: '14px', color: subColor }}>{pct}% correct</p>
+          <p style={{ margin: '0 0 30px 0', fontSize: '16px', color: subColor }}>{pct}% correct</p>
           <div style={{ display: 'flex', gap: '10px', justifyContent: 'center' }}>
             <button
               onClick={resetQuiz}
               style={{
-                padding: '10px 20px',
-                background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))',
-                color: 'hsl(var(--primary-foreground))',
+                padding: '12px 24px',
+                background: 'linear-gradient(135deg, var(--primary), var(--secondary))',
+                color: 'white',
                 border: 'none',
-                borderRadius: '10px',
-                fontSize: '13px',
-                fontWeight: '600',
+                borderRadius: '12px',
+                fontSize: '14px',
+                fontWeight: '700',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '6px',
+                gap: '8px',
                 transition: 'all 0.2s'
               }}
               onMouseEnter={e => e.currentTarget.style.transform = 'scale(1.03)'}
               onMouseLeave={e => e.currentTarget.style.transform = 'scale(1)'}
             >
-              <RotateCcw size={14} /> Try Again
+              <RotateCcw size={16} /> Try Again
             </button>
             {!dynamicQuestions && (
               <button
                 onClick={() => { setQuizIndex((quizIndex + 1) % SAMPLE_QUIZZES.length); resetQuiz(); }}
                 style={{
-                  padding: '10px 20px',
-                  background: 'hsl(var(--muted) / 0.15)',
+                  padding: '12px 24px',
+                  background: 'color-mix(in srgb, var(--muted), transparent 85%)',
                   color: textColor,
                   border: `1px solid ${border}`,
-                  borderRadius: '10px',
-                  fontSize: '13px',
-                  fontWeight: '600',
+                  borderRadius: '12px',
+                  fontSize: '14px',
+                  fontWeight: '700',
                   cursor: 'pointer',
                   transition: 'all 0.2s'
                 }}
@@ -443,3 +549,4 @@ const PracticeQuiz = ({ dynamicQuestions: externalDynamic }: { dynamicQuestions?
 };
 
 export default PracticeQuiz;
+

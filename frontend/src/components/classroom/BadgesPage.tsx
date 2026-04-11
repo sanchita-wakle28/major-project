@@ -13,14 +13,14 @@ const BadgesPage = () => {
       <div style={{
         padding: "30px",
         borderRadius: "20px",
-        background: "hsl(var(--card) / 0.8)",
-        color: "hsl(var(--foreground))",
+        background: "color-mix(in srgb, var(--card), transparent 20%)",
+        color: "var(--foreground)",
         boxShadow: "0 10px 40px rgba(0,0,0,0.1)",
         backdropFilter: "blur(12px)",
-        border: "1px solid hsl(var(--border) / 0.5)"
+        border: "1px solid color-mix(in srgb, var(--border), transparent 50%)"
       }}>
-        <h2 style={{ marginBottom: "10px", fontWeight: "800", color: "hsl(var(--foreground))" }}>All Badges</h2>
-        <p style={{ marginBottom: "30px", fontSize: "15px", color: "hsl(var(--muted-foreground))", fontWeight: "600" }}>You have earned {userBadges.length} out of {BADGE_DEFINITIONS.length} badges</p>
+        <h2 style={{ marginBottom: "10px", fontWeight: "800", color: "var(--foreground)" }}>All Badges</h2>
+        <p style={{ marginBottom: "30px", fontSize: "15px", color: "var(--muted-foreground)", fontWeight: "600" }}>You have earned {userBadges.length} out of {BADGE_DEFINITIONS.length} badges</p>
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "20px" }}>
           {BADGE_DEFINITIONS.map(badge => {
@@ -31,9 +31,9 @@ const BadgesPage = () => {
                 borderRadius: "15px",
                 textAlign: "center",
                 background: earned
-                  ? "linear-gradient(135deg, hsl(var(--primary) / 0.3), hsl(var(--secondary) / 0.3))"
-                  : "hsl(var(--muted) / 0.1)",
-                border: earned ? "2px solid hsl(var(--primary) / 0.5)" : "1px solid hsl(var(--border) / 0.3)",
+                  ? "linear-gradient(135deg, color-mix(in srgb, var(--primary), transparent 70%), color-mix(in srgb, var(--secondary), transparent 70%))"
+                  : "color-mix(in srgb, var(--muted), transparent 90%)",
+                border: earned ? "2px solid color-mix(in srgb, var(--primary), transparent 50%)" : "1px solid color-mix(in srgb, var(--border), transparent 70%)",
                 opacity: earned ? 1 : 0.5,
                 position: "relative"
               }}>
@@ -42,8 +42,8 @@ const BadgesPage = () => {
                     position: "absolute",
                     top: "10px",
                     right: "10px",
-                    background: "hsl(var(--secondary))",
-                    color: "hsl(var(--secondary-foreground))",
+                    background: "var(--secondary)",
+                    color: "var(--secondary-foreground)",
                     borderRadius: "50%",
                     width: "28px",
                     height: "28px",
@@ -57,8 +57,8 @@ const BadgesPage = () => {
                 )}
                 <div style={{ fontSize: "52px", marginBottom: "15px", filter: earned ? "none" : "grayscale(1) brightness(0.5)" }}>{badge.name.split(" ")[0]}</div>
                 <h4 style={{ marginBottom: "10px", fontWeight: "800", fontSize: "18px" }}>{badge.name.split(" ").slice(1).join(" ")}</h4>
-                <p style={{ fontSize: "14px", marginBottom: "10px", color: "hsl(var(--muted-foreground))", fontWeight: "600" }}>{badge.desc}</p>
-                <p style={{ fontSize: "12px", color: "hsl(var(--primary))", fontStyle: "italic", fontWeight: "700" }}>{badge.requirement}</p>
+                <p style={{ fontSize: "14px", marginBottom: "10px", color: "var(--muted-foreground)", fontWeight: "600" }}>{badge.desc}</p>
+                <p style={{ fontSize: "12px", color: "var(--primary)", fontStyle: "italic", fontWeight: "700" }}>{badge.requirement}</p>
               </div>
             );
           })}
@@ -69,3 +69,4 @@ const BadgesPage = () => {
 };
 
 export default BadgesPage;
+

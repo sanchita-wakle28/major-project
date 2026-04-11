@@ -11,10 +11,10 @@ const Streaks = () => {
       padding: "30px",
       borderRadius: "24px",
       minWidth: "300px",
-      background: "linear-gradient(135deg, hsl(var(--secondary)), hsl(var(--primary)))",
-      color: "hsl(var(--primary-foreground))",
-      boxShadow: `0 12px 48px hsl(var(--secondary) / 0.35)`,
-      border: "1px solid hsl(var(--border) / 0.3)"
+      background: "linear-gradient(135deg, var(--secondary), var(--primary))",
+      color: "var(--primary-foreground)",
+      boxShadow: `0 12px 48px color-mix(in srgb, var(--secondary), transparent 65%)`,
+      border: "1px solid color-mix(in srgb, var(--border), transparent 70%)"
     }}>
       <h2 style={{ marginBottom: "20px" }}>🔥 Streaks</h2>
       <div style={{ display: "flex", flexDirection: "column", gap: "15px" }}>
@@ -36,3 +36,4 @@ const Streaks = () => {
 };
 
 export default Streaks;
+

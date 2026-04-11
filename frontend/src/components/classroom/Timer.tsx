@@ -143,8 +143,8 @@ const Timer = () => {
       flex: 1,
       padding: "20px",
       borderRadius: "20px",
-      background: "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))",
-      color: "hsl(var(--primary-foreground))",
+      background: "linear-gradient(135deg, var(--primary), var(--secondary))",
+      color: "var(--primary-foreground)",
       display: "flex",
       flexDirection: "column",
       alignItems: "center",
@@ -169,9 +169,9 @@ const Timer = () => {
             border: "none",
             cursor: "pointer",
             background: !showCustomize 
-              ? "hsl(var(--primary-foreground) / 0.35)" 
-              : "hsl(var(--primary-foreground) / 0.15)",
-            color: "hsl(var(--primary-foreground))",
+              ? "color-mix(in srgb, var(--primary-foreground), transparent 65%)" 
+              : "color-mix(in srgb, var(--primary-foreground), transparent 85%)",
+            color: "var(--primary-foreground)",
             fontSize: "16px",
             fontWeight: "700"
           }}
@@ -193,9 +193,9 @@ const Timer = () => {
             border: "none",
             cursor: activeTaskTitle ? "not-allowed" : "pointer",
             background: showCustomize 
-              ? "hsl(var(--primary-foreground) / 0.35)" 
-              : "hsl(var(--primary-foreground) / 0.15)",
-            color: "hsl(var(--primary-foreground))",
+              ? "color-mix(in srgb, var(--primary-foreground), transparent 65%)" 
+              : "color-mix(in srgb, var(--primary-foreground), transparent 85%)",
+            color: "var(--primary-foreground)",
             fontSize: "16px",
             fontWeight: "700",
             opacity: activeTaskTitle ? 0.5 : 1
@@ -209,7 +209,7 @@ const Timer = () => {
       {activeTaskTitle && (
         <div style={{
           padding: "10px 18px",
-          background: "hsl(var(--primary-foreground) / 0.2)",
+          background: "color-mix(in srgb, var(--primary-foreground), transparent 80%)",
           borderRadius: "10px",
           fontSize: "14px",
           fontWeight: "800",
@@ -229,7 +229,7 @@ const Timer = () => {
           flexDirection: "column",
           gap: "12px",
           padding: "16px",
-          background: "hsl(var(--primary-foreground) / 0.15)",
+          background: "color-mix(in srgb, var(--primary-foreground), transparent 85%)",
           borderRadius: "12px",
           width: "100%",
           maxWidth: "280px"
@@ -263,8 +263,8 @@ const Timer = () => {
                 borderRadius: "8px",
                 border: "none",
                 cursor: "pointer",
-                background: "hsl(var(--primary-foreground))",
-                color: "hsl(var(--primary))",
+                background: "var(--primary-foreground)",
+                color: "var(--primary)",
                 fontSize: "14px",
                 fontWeight: "700"
               }}
@@ -324,8 +324,8 @@ const Timer = () => {
               borderRadius: "12px",
               border: "none",
               cursor: "pointer",
-              background: "hsl(var(--background))",
-              color: "hsl(var(--primary))",
+              background: "var(--background)",
+              color: "var(--primary)",
               fontSize: "15px",
               fontWeight: "700",
               display: "flex",
@@ -341,8 +341,8 @@ const Timer = () => {
               borderRadius: "12px",
               border: "none",
               cursor: "pointer",
-              background: "hsl(var(--background))",
-              color: "hsl(var(--primary))",
+              background: "var(--background)",
+              color: "var(--primary)",
               fontSize: "15px",
               fontWeight: "700",
               display: "flex",
@@ -411,3 +411,4 @@ const Timer = () => {
 };
 
 export default Timer;
+

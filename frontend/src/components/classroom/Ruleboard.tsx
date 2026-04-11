@@ -75,10 +75,10 @@ const Ruleboard = () => {
       padding: "30px",
       borderRadius: "20px",
       minWidth: "300px",
-      background: "hsl(var(--card) / 0.8)",
-      color: "hsl(var(--foreground))",
+      background: "color-mix(in srgb, var(--card), transparent 20%)",
+      color: "var(--foreground)",
       boxShadow: "0 10px 40px rgba(0,0,0,0.1)",
-      border: "1px solid hsl(var(--border) / 0.5)",
+      border: "1px solid color-mix(in srgb, var(--border), transparent 50%)",
       backdropFilter: "blur(12px)"
     }}>
       <h2 style={{ marginBottom: "20px", display: "flex", alignItems: "center", gap: "10px", fontSize: "24px", fontWeight: "800" }}>
@@ -99,9 +99,9 @@ const Ruleboard = () => {
               fontWeight: "700",
               fontSize: "14px",
               background: activeTab === tab.id
-                ? "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))"
-                : "hsl(var(--muted) / 0.15)",
-              color: activeTab === tab.id ? "hsl(var(--primary-foreground))" : "hsl(var(--foreground))",
+                ? "linear-gradient(135deg, var(--primary), var(--secondary))"
+                : "color-mix(in srgb, var(--muted), transparent 85%)",
+              color: activeTab === tab.id ? "var(--primary-foreground)" : "var(--foreground)",
               transition: "all 0.2s"
             }}
           >
@@ -125,8 +125,8 @@ const Ruleboard = () => {
                       style={{
                         padding: "14px 16px",
                         borderRadius: "14px",
-                        background: "hsl(var(--secondary) / 0.1)",
-                        border: "1px solid hsl(var(--secondary) / 0.3)",
+                        background: "color-mix(in srgb, var(--secondary), transparent 90%)",
+                        border: "1px solid color-mix(in srgb, var(--secondary), transparent 70%)",
                         display: "flex",
                         justifyContent: "space-between",
                         alignItems: "center",
@@ -143,8 +143,8 @@ const Ruleboard = () => {
                       <span style={{
                         padding: "6px 14px",
                         borderRadius: "8px",
-                        background: "hsl(var(--secondary))",
-                        color: "hsl(var(--secondary-foreground))",
+                        background: "var(--secondary)",
+                        color: "var(--secondary-foreground)",
                         fontWeight: "800",
                         fontSize: "14px"
                       }}>
@@ -168,8 +168,8 @@ const Ruleboard = () => {
                 style={{
                   padding: "14px 16px",
                   borderRadius: "14px",
-                  background: "hsl(var(--destructive) / 0.1)",
-                  border: "1px solid hsl(var(--destructive) / 0.3)",
+                  background: "color-mix(in srgb, var(--destructive), transparent 90%)",
+                  border: "1px solid color-mix(in srgb, var(--destructive), transparent 70%)",
                   display: "flex",
                   justifyContent: "space-between",
                   alignItems: "center"
@@ -179,8 +179,8 @@ const Ruleboard = () => {
                 <span style={{
                   padding: "6px 14px",
                   borderRadius: "8px",
-                  background: "hsl(var(--destructive))",
-                  color: "hsl(var(--destructive-foreground))",
+                  background: "var(--destructive)",
+                  color: "var(--destructive-foreground)",
                   fontWeight: "800",
                   fontSize: "14px"
                 }}>
@@ -204,8 +204,8 @@ const Ruleboard = () => {
                     style={{
                       padding: "14px",
                       borderRadius: "12px",
-                      background: "hsl(var(--muted) / 0.15)",
-                      border: "1px solid hsl(var(--border) / 0.3)"
+                      background: "color-mix(in srgb, var(--muted), transparent 85%)",
+                      border: "1px solid color-mix(in srgb, var(--border), transparent 70%)"
                     }}
                   >
                     <div style={{ fontWeight: "700", marginBottom: "4px", fontSize: "15px" }}>{badge.name}</div>
@@ -217,7 +217,7 @@ const Ruleboard = () => {
 
             {/* Time-Locked Badges */}
             <div>
-              <h3 style={{ fontSize: "18px", fontWeight: "800", marginBottom: "12px", color: "hsl(var(--secondary))" }}>⏰ Time-Locked Badges ({timeBadges.length})</h3>
+              <h3 style={{ fontSize: "18px", fontWeight: "800", marginBottom: "12px", color: "var(--secondary)" }}>⏰ Time-Locked Badges ({timeBadges.length})</h3>
               <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
                 {timeBadges.map(badge => (
                   <div
@@ -225,8 +225,8 @@ const Ruleboard = () => {
                     style={{
                       padding: "14px",
                       borderRadius: "14px",
-                      background: "hsl(var(--secondary) / 0.1)",
-                      border: "1px solid hsl(var(--secondary) / 0.3)"
+                      background: "color-mix(in srgb, var(--secondary), transparent 90%)",
+                      border: "1px solid color-mix(in srgb, var(--secondary), transparent 70%)"
                     }}
                   >
                     <div style={{ fontWeight: "700", marginBottom: "4px", fontSize: "15px" }}>{badge.name}</div>
@@ -238,7 +238,7 @@ const Ruleboard = () => {
 
             {/* Impossible Badges */}
             <div>
-              <h3 style={{ fontSize: "18px", fontWeight: "800", marginBottom: "12px", color: "hsl(var(--primary))" }}>💀 Impossible Badges ({impossibleBadges.length})</h3>
+              <h3 style={{ fontSize: "18px", fontWeight: "800", marginBottom: "12px", color: "var(--primary)" }}>💀 Impossible Badges ({impossibleBadges.length})</h3>
               <p style={{ fontSize: "12px", opacity: 0.7, marginBottom: "12px" }}>
                 Nearly impossible to achieve. Only the most dedicated will unlock these!
               </p>
@@ -249,8 +249,8 @@ const Ruleboard = () => {
                     style={{
                       padding: "14px",
                       borderRadius: "14px",
-                      background: "hsl(var(--primary) / 0.1)",
-                      border: "1px solid hsl(var(--primary) / 0.3)"
+                      background: "color-mix(in srgb, var(--primary), transparent 90%)",
+                      border: "1px solid color-mix(in srgb, var(--primary), transparent 70%)"
                     }}
                   >
                     <div style={{ fontWeight: "700", marginBottom: "4px", display: "flex", alignItems: "center", gap: "8px", fontSize: "15px" }}>
@@ -258,8 +258,8 @@ const Ruleboard = () => {
                       <span style={{
                         padding: "2px 8px",
                         borderRadius: "4px",
-                        background: "hsl(var(--primary))",
-                        color: "hsl(var(--primary-foreground))",
+                        background: "var(--primary)",
+                        color: "var(--primary-foreground)",
                         fontSize: "10px",
                         fontWeight: "800"
                       }}>

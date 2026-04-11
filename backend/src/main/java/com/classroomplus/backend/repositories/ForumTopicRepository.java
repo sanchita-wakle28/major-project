@@ -6,4 +6,5 @@ import java.util.List;
 
 public interface ForumTopicRepository extends MongoRepository<ForumTopic, String> {
     List<ForumTopic> findByCourseId(String courseId);
+    List<ForumTopic> findByAuthorEmail(String authorEmail);
 }

@@ -93,10 +93,10 @@ const Tasks = () => {
       padding: "32px",
       borderRadius: "24px",
       minWidth: "320px",
-      background: "hsl(var(--card) / 0.8)",
-      color: "hsl(var(--foreground))",
+      background: "color-mix(in srgb, var(--card), transparent 20%)",
+      color: "var(--foreground)",
       boxShadow: "0 12px 48px rgba(0,0,0,0.12)",
-      border: "1px solid hsl(var(--border) / 0.5)",
+      border: "1px solid color-mix(in srgb, var(--border), transparent 50%)",
       backdropFilter: "blur(12px)"
     }}>
       <h2 style={{ 
@@ -111,8 +111,8 @@ const Tasks = () => {
         <div style={{
           padding: "18px",
           borderRadius: "16px",
-          background: "linear-gradient(135deg, hsl(var(--primary) / 0.15), hsl(var(--secondary) / 0.15))",
-          border: "2px solid hsl(var(--secondary) / 0.4)",
+          background: "linear-gradient(135deg, color-mix(in srgb, var(--primary), transparent 85%), color-mix(in srgb, var(--secondary), transparent 85%))",
+          border: "2px solid color-mix(in srgb, var(--secondary), transparent 60%)",
           marginBottom: "24px",
           display: "flex",
           alignItems: "center",
@@ -122,7 +122,7 @@ const Tasks = () => {
             <div style={{ 
               fontSize: "13px", 
               fontWeight: "700", 
-              color: "hsl(var(--muted-foreground))",
+              color: "var(--muted-foreground)",
               marginBottom: "6px" 
             }}>
               Active in Timer
@@ -130,7 +130,7 @@ const Tasks = () => {
             <div style={{ 
               fontWeight: "800", 
               fontSize: "18px",
-              color: "hsl(var(--foreground))"
+              color: "var(--foreground)"
             }}>{activeTaskTitle}</div>
           </div>
           <button onClick={stopActiveTask} style={{
@@ -138,8 +138,8 @@ const Tasks = () => {
             borderRadius: "10px",
             border: "none",
             cursor: "pointer",
-            background: "hsl(var(--destructive))",
-            color: "hsl(var(--destructive-foreground))",
+            background: "var(--destructive)",
+            color: "var(--destructive-foreground)",
             fontSize: "14px",
             fontWeight: "700"
           }}>
@@ -161,9 +161,9 @@ const Tasks = () => {
             minWidth: "200px",
             padding: "14px 18px",
             borderRadius: "12px",
-            border: "1px solid hsl(var(--border) / 0.5)",
-            background: "hsl(var(--background) / 0.5)",
-            color: "hsl(var(--foreground))",
+            border: "1px solid color-mix(in srgb, var(--border), transparent 50%)",
+            background: "color-mix(in srgb, var(--background), transparent 50%)",
+            color: "var(--foreground)",
             outline: "none",
             fontSize: "16px",
             fontWeight: "500"
@@ -175,8 +175,8 @@ const Tasks = () => {
           gap: "10px",
           padding: "10px 16px",
           borderRadius: "12px",
-          background: "hsl(var(--background) / 0.5)",
-          border: "1px solid hsl(var(--border) / 0.5)"
+          background: "color-mix(in srgb, var(--background), transparent 50%)",
+          border: "1px solid color-mix(in srgb, var(--border), transparent 50%)"
         }}>
           <input
             type="number"
@@ -190,7 +190,7 @@ const Tasks = () => {
               borderRadius: "8px",
               border: "none",
               background: "transparent",
-              color: "hsl(var(--foreground))",
+              color: "var(--foreground)",
               outline: "none",
               textAlign: "center",
               fontSize: "16px",
@@ -204,8 +204,8 @@ const Tasks = () => {
           borderRadius: "12px",
           border: "none",
           cursor: "pointer",
-          background: "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))",
-          color: "hsl(var(--primary-foreground))",
+          background: "linear-gradient(135deg, var(--primary), var(--secondary))",
+          color: "var(--primary-foreground)",
           fontWeight: "700",
           whiteSpace: "nowrap",
           fontSize: "16px"
@@ -230,9 +230,9 @@ const Tasks = () => {
               borderRadius: "14px",
               marginBottom: "12px",
               background: isActive 
-                ? "hsl(var(--secondary) / 0.2)"
-                : "hsl(var(--muted) / 0.15)",
-              border: isActive ? "2px solid hsl(var(--secondary))" : "1px solid hsl(var(--border) / 0.3)"
+                ? "color-mix(in srgb, var(--secondary), transparent 80%)"
+                : "color-mix(in srgb, var(--muted), transparent 85%)",
+              border: isActive ? "2px solid var(--secondary)" : "1px solid color-mix(in srgb, var(--border), transparent 70%)"
             }}>
               <div style={{ display: "flex", alignItems: "center", gap: "14px", flex: 1 }}>
                 {/* Visual indicator only - no checkbox functionality */}
@@ -243,12 +243,12 @@ const Tasks = () => {
                     borderRadius: "6px",
                     border: task.completed 
                       ? "none" 
-                      : `2px solid hsl(var(--border))`,
-                    background: task.completed ? "hsl(var(--secondary))" : "transparent",
+                      : `2px solid var(--border)`,
+                    background: task.completed ? "var(--secondary)" : "transparent",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    color: "hsl(var(--secondary-foreground))",
+                    color: "var(--secondary-foreground)",
                     fontSize: "14px",
                     fontWeight: "800"
                   }}
@@ -264,17 +264,17 @@ const Tasks = () => {
                       fontWeight: "800",
                       fontSize: "17px",
                       letterSpacing: "-0.01em",
-                      color: "hsl(var(--foreground))"
+                      color: "var(--foreground)"
                     }}>{task.title}</span>
                     {(task as any).verified && (
-                      <span style={{ fontSize: "10px", background: "hsl(var(--secondary) / 0.15)", color: "hsl(var(--secondary))", padding: "2px 6px", borderRadius: "5px", fontWeight: "700" }}>
+                      <span style={{ fontSize: "10px", background: "color-mix(in srgb, var(--secondary), transparent 85%)", color: "var(--secondary)", padding: "2px 6px", borderRadius: "5px", fontWeight: "700" }}>
                         ✓ Verified
                       </span>
                     )}
                   </div>
                   <div style={{ 
                     fontSize: "14px", 
-                    color: "hsl(var(--muted-foreground))", 
+                    color: "var(--muted-foreground)", 
                     marginTop: "4px",
                     fontWeight: "700"
                   }}>
@@ -286,10 +286,10 @@ const Tasks = () => {
               <div style={{ display: "flex", gap: "10px", marginLeft: "12px", alignItems: "center" }}>
                 {!task.completed && !isActive && (
                   <button onClick={() => startTask(task.id)} style={{
-                    background: "hsl(var(--secondary))",
+                    background: "var(--secondary)",
                     border: "none",
                     borderRadius: "10px",
-                    color: "hsl(var(--secondary-foreground))",
+                    color: "var(--secondary-foreground)",
                     cursor: "pointer",
                     padding: "8px 16px",
                     fontSize: "14px",
@@ -299,10 +299,10 @@ const Tasks = () => {
                   </button>
                 )}
                 <button onClick={() => deleteTask(task.id)} style={{
-                  background: "hsl(var(--destructive))",
+                  background: "var(--destructive)",
                   border: "none",
                   borderRadius: "10px",
-                  color: "hsl(var(--destructive-foreground))",
+                  color: "var(--destructive-foreground)",
                   cursor: "pointer",
                   padding: "8px 16px",
                   fontSize: "14px",
@@ -316,8 +316,8 @@ const Tasks = () => {
       <div style={{ 
         marginTop: "16px", 
         fontSize: "12px", 
-        color: "hsl(var(--muted-foreground))", 
-        background: "hsl(var(--muted) / 0.1)", 
+        color: "var(--muted-foreground)", 
+        background: "color-mix(in srgb, var(--muted), transparent 90%)", 
         padding: "10px", 
         borderRadius: "10px",
         display: "flex",
@@ -333,3 +333,4 @@ const Tasks = () => {
 };
 
 export default Tasks;
+

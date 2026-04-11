@@ -19,10 +19,10 @@ const Leaderboard = () => {
       padding: "30px",
       borderRadius: "20px",
       minWidth: "300px",
-      background: "hsl(var(--card) / 0.8)",
-      color: "hsl(var(--foreground))",
+      background: "color-mix(in srgb, var(--card), transparent 20%)",
+      color: "var(--foreground)",
       boxShadow: "0 10px 40px rgba(0,0,0,0.1)",
-      border: "1px solid hsl(var(--border) / 0.5)",
+      border: "1px solid color-mix(in srgb, var(--border), transparent 50%)",
       backdropFilter: "blur(12px)"
     }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px", flexWrap: "wrap", gap: "12px" }}>
@@ -33,9 +33,9 @@ const Leaderboard = () => {
           style={{
             padding: "10px 16px",
             borderRadius: "10px",
-            border: `1px solid hsl(var(--border) / 0.5)`,
-            background: "hsl(var(--background) / 0.5)",
-            color: "hsl(var(--foreground))",
+            border: `1px solid color-mix(in srgb, var(--border), transparent 50%)`,
+            background: "color-mix(in srgb, var(--background), transparent 50%)",
+            color: "var(--foreground)",
             fontSize: "14px",
             fontWeight: "500",
             cursor: "pointer",
@@ -43,7 +43,7 @@ const Leaderboard = () => {
           }}
         >
           {sortOptions.map(opt => (
-            <option key={opt.value} value={opt.value} style={{ background: "hsl(var(--card))", color: "hsl(var(--foreground))" }}>
+            <option key={opt.value} value={opt.value} style={{ background: "var(--card)", color: "var(--foreground)" }}>
               {opt.label}
             </option>
           ))}
@@ -61,11 +61,11 @@ const Leaderboard = () => {
               display: "flex",
               alignItems: "center",
               gap: "15px",
-              background: "hsl(var(--muted) / 0.15)",
-              border: "1px solid hsl(var(--border) / 0.3)",
+              background: "color-mix(in srgb, var(--muted), transparent 85%)",
+              border: "1px solid color-mix(in srgb, var(--border), transparent 70%)",
               cursor: "pointer",
               textAlign: "left",
-              color: "hsl(var(--foreground))",
+              color: "var(--foreground)",
               transition: "all 0.2s"
             }}
             onMouseOver={(e) => (e.currentTarget.style.transform = "scale(1.02)")}
@@ -80,21 +80,21 @@ const Leaderboard = () => {
               justifyContent: "center",
               fontWeight: "800",
               fontSize: "16px",
-              background: i === 0 ? "linear-gradient(135deg, #FFD700, #FFA500)" : i === 1 ? "linear-gradient(135deg, #C0C0C0, #808080)" : i === 2 ? "linear-gradient(135deg, #CD7F32, #8B4513)" : "hsl(var(--muted) / 0.2)",
-              color: i < 3 ? "white" : "hsl(var(--foreground))",
+              background: i === 0 ? "linear-gradient(135deg, #FFD700, #FFA500)" : i === 1 ? "linear-gradient(135deg, #C0C0C0, #808080)" : i === 2 ? "linear-gradient(135deg, #CD7F32, #8B4513)" : "color-mix(in srgb, var(--muted), transparent 80%)",
+              color: i < 3 ? "white" : "var(--foreground)",
               boxShadow: i < 3 ? "0 4px 12px rgba(0,0,0,0.2)" : "none"
             }}>{i + 1}</div>
             <div style={{
               width: "44px",
               height: "44px",
               borderRadius: "50%",
-              background: "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))",
+              background: "linear-gradient(135deg, var(--primary), var(--secondary))",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               fontSize: "20px",
               fontWeight: "700",
-              color: "hsl(var(--primary-foreground))"
+              color: "var(--primary-foreground)"
             }}>{u.avatar}</div>
             <div style={{ flex: 1 }}>
               <div style={{ fontWeight: "600" }}>{u.name}</div>
@@ -109,3 +109,4 @@ const Leaderboard = () => {
 };
 
 export default Leaderboard;
+

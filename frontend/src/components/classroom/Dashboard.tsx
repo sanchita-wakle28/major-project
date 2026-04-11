@@ -20,10 +20,10 @@ const formatDate = (iso: string) => {
 };
 
 const TaskCard = ({ task, onToggle, onDelete, theme }: any) => {
-  const textColor = "hsl(var(--foreground))";
-  const sub = "hsl(var(--muted-foreground))";
-  const bg = "hsl(var(--card) / 0.6)";
-  const border = "hsl(var(--border) / 0.5)";
+  const textColor = "var(--foreground)";
+  const sub = "var(--muted-foreground)";
+  const bg = "color-mix(in srgb, var(--card), transparent 40%)";
+  const border = "color-mix(in srgb, var(--border), transparent 50%)";
 
   return (
     <div style={{
@@ -35,14 +35,14 @@ const TaskCard = ({ task, onToggle, onDelete, theme }: any) => {
       alignItems: "flex-start",
       gap: "12px",
       border: `1px solid ${border}`,
-      borderLeft: `4px solid ${task.completed ? "hsl(var(--secondary))" : "hsl(var(--primary))"}`,
+      borderLeft: `4px solid ${task.completed ? "var(--secondary)" : "var(--primary)"}`,
       transition: "all 0.2s",
       opacity: task.completed ? 0.6 : 1,
       boxShadow: task.completed ? "none" : "0 4px 12px rgba(0,0,0,0.05)"
     }}>
       <button
         onClick={() => onToggle(task.id)}
-        style={{ background: "none", border: "none", cursor: "pointer", padding: "2px 0", color: task.completed ? "hsl(var(--secondary))" : "hsl(var(--primary))", flexShrink: 0 }}
+        style={{ background: "none", border: "none", cursor: "pointer", padding: "2px 0", color: task.completed ? "var(--secondary)" : "var(--primary)", flexShrink: 0 }}
       >
         {task.completed ? <CheckCircle2 size={20} /> : <Circle size={20} />}
       </button>
@@ -54,8 +54,8 @@ const TaskCard = ({ task, onToggle, onDelete, theme }: any) => {
           {task.verified && (
             <span style={{ 
               fontSize: "10px", 
-              background: "hsl(var(--secondary) / 0.15)", 
-              color: "hsl(var(--secondary))", 
+              background: "color-mix(in srgb, var(--secondary), transparent 85%)", 
+              color: "var(--secondary)", 
               padding: "2px 6px", 
               borderRadius: "4px", 
               fontWeight: "700",
@@ -75,7 +75,7 @@ const TaskCard = ({ task, onToggle, onDelete, theme }: any) => {
       </div>
       <button
         onClick={() => onDelete(task.id)}
-        style={{ background: "none", border: "none", color: "hsl(var(--destructive))", cursor: "pointer", padding: "4px", borderRadius: "6px", display: "flex", alignItems: "center", justifyContent: "center" }}
+        style={{ background: "none", border: "none", color: "var(--destructive)", cursor: "pointer", padding: "4px", borderRadius: "6px", display: "flex", alignItems: "center", justifyContent: "center" }}
       >
         <Trash2 size={16} />
       </button>
@@ -170,13 +170,13 @@ const Dashboard = () => {
 
   const bannerContainerStyle: React.CSSProperties = {
     overflow: 'hidden',
-    background: 'linear-gradient(90deg, hsl(var(--secondary)), hsl(var(--primary)))',
-    color: 'hsl(var(--secondary-foreground))',
+    background: 'linear-gradient(90deg, var(--secondary), var(--primary))',
+    color: 'var(--secondary-foreground)',
     padding: '14px 0',
     fontSize: '16px',
     position: 'relative',
     borderRadius: '16px',
-    boxShadow: `0 8px 32px hsl(var(--secondary) / 0.2)`,
+    boxShadow: `0 8px 32px color-mix(in srgb, var(--secondary), transparent 80%)`,
     marginBottom: '32px',
     display: 'flex',
     alignItems: 'center',
@@ -214,8 +214,8 @@ const Dashboard = () => {
               ))}
             </>
           ) : (
-            <span style={{ opacity: 0.9, paddingLeft: '30px', fontWeight: 600 }}>
-              No major classroom updates in the last 5 days.
+            <span style={{ opacity: 0.9, padding: '0 40px', fontWeight: 600, width: '100%', textAlign: 'center' }}>
+              No classroom updates in the last 5 days.
             </span>
           )}
         </div>
@@ -342,10 +342,10 @@ const Dashboard = () => {
     return 0;
   });
 
-  const textColor = "hsl(var(--foreground))";
-  const subColor = "hsl(var(--muted-foreground))";
-  const bg = "hsl(var(--card) / 0.7)";
-  const border = "hsl(var(--border) / 0.5)";
+  const textColor = "var(--foreground)";
+  const subColor = "var(--muted-foreground)";
+  const bg = "color-mix(in srgb, var(--card), transparent 30%)";
+  const border = "color-mix(in srgb, var(--border), transparent 50%)";
 
   return (
     <div style={{ padding: "0 10px", maxWidth: "1600px", margin: "0 auto" }}>
@@ -353,12 +353,12 @@ const Dashboard = () => {
       
       {/* 1. Hero Banner */}
       <div style={{
-        background: "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))",
+        background: "linear-gradient(135deg, var(--primary), var(--secondary))",
         borderRadius: "28px",
         padding: "40px",
         marginBottom: "32px",
-        color: "hsl(var(--primary-foreground))",
-        boxShadow: "0 20px 50px hsl(var(--primary) / 0.25)",
+        color: "var(--primary-foreground)",
+        boxShadow: "0 20px 50px color-mix(in srgb, var(--primary), transparent 75%)",
         position: "relative",
         overflow: "hidden"
       }}>
@@ -402,9 +402,9 @@ const Dashboard = () => {
               <button 
                 onClick={() => handleDateSelect(todayISO)}
                 style={{ 
-                  background: "hsl(var(--primary) / 0.1)", 
+                  background: "color-mix(in srgb, var(--primary), transparent 90%)", 
                   border: "none", 
-                  color: "hsl(var(--primary))", 
+                  color: "var(--primary)", 
                   fontSize: "12px", 
                   fontWeight: "800", 
                   cursor: "pointer",
@@ -435,8 +435,8 @@ const Dashboard = () => {
                       flex: 1,
                       padding: "16px 10px",
                       borderRadius: "18px",
-                      background: isSelected ? "hsl(var(--primary))" : isToday ? "hsl(var(--primary) / 0.12)" : "transparent",
-                      border: `1px solid ${isSelected ? "hsl(var(--primary))" : isToday ? "hsl(var(--primary) / 0.2)" : border}`,
+                      background: isSelected ? "var(--primary)" : isToday ? "color-mix(in srgb, var(--primary), transparent 88%)" : "transparent",
+                      border: `1px solid ${isSelected ? "var(--primary)" : isToday ? "color-mix(in srgb, var(--primary), transparent 80%)" : border}`,
                       display: "flex",
                       flexDirection: "column",
                       alignItems: "center",
@@ -454,7 +454,7 @@ const Dashboard = () => {
                     {dayTasks.length > 0 && (
                       <div style={{ display: "flex", gap: "3px", marginTop: "4px" }}>
                         {Array.from({ length: Math.min(dayTasks.length, 3) }).map((_, idx) => (
-                          <div key={idx} style={{ width: "5px", height: "5px", borderRadius: "50%", background: isSelected ? "white" : "hsl(var(--primary))" }} />
+                          <div key={idx} style={{ width: "5px", height: "5px", borderRadius: "50%", background: isSelected ? "white" : "var(--primary)" }} />
                         ))}
                       </div>
                     )}
@@ -477,9 +477,9 @@ const Dashboard = () => {
                   onClick={handleSyncClassroom}
                   disabled={syncingClassroom}
                   style={{ 
-                    background: syncingClassroom ? "transparent" : "linear-gradient(135deg, hsl(var(--primary) / 0.2), hsl(var(--secondary) / 0.2))", 
-                    color: "hsl(var(--primary))", 
-                    border: `1px solid hsl(var(--primary) / 0.2)`, 
+                    background: syncingClassroom ? "transparent" : "linear-gradient(135deg, color-mix(in srgb, var(--primary), transparent 80%), color-mix(in srgb, var(--secondary), transparent 80%))", 
+                    color: "var(--primary)", 
+                    border: `1px solid color-mix(in srgb, var(--primary), transparent 80%)`, 
                     borderRadius: "12px", 
                     padding: "10px 18px", 
                     fontSize: "13px", 
@@ -499,7 +499,7 @@ const Dashboard = () => {
             
             {/* Task Input Area */}
             <div style={{ 
-              background: "hsl(var(--primary) / 0.03)", 
+              background: "color-mix(in srgb, var(--primary), transparent 97%)", 
               padding: "20px", 
               borderRadius: "20px", 
               marginBottom: "28px",
@@ -518,7 +518,7 @@ const Dashboard = () => {
                       padding: "14px 18px",
                       borderRadius: "14px",
                       border: `1px solid ${border}`,
-                      background: 'hsl(var(--background))',
+                      background: 'var(--background)',
                       color: textColor,
                       fontSize: "15px",
                       fontWeight: "600",
@@ -535,13 +535,13 @@ const Dashboard = () => {
                     padding: "0 24px",
                     borderRadius: "14px",
                     border: "none",
-                    background: "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))",
+                    background: "linear-gradient(135deg, var(--primary), var(--secondary))",
                     color: "white",
                     fontWeight: "800",
                     cursor: "pointer",
                     fontSize: "15px",
                     opacity: newTaskTitle.trim() ? 1 : 0.4,
-                    boxShadow: "0 8px 20px hsl(var(--primary) / 0.25)",
+                    boxShadow: "0 8px 20px color-mix(in srgb, var(--primary), transparent 75%)",
                     transition: "all 0.2s"
                   }}
                 >
@@ -550,7 +550,7 @@ const Dashboard = () => {
               </div>
               
               <div style={{ display: "flex", alignItems: "center", gap: "16px", fontSize: "14px", color: subColor, flexWrap: "wrap" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "8px", background: "hsl(var(--muted) / 0.3)", padding: "6px 12px", borderRadius: "8px" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "8px", background: "color-mix(in srgb, var(--muted), transparent 70%)", padding: "6px 12px", borderRadius: "8px" }}>
                   <Calendar size={16} />
                   <span style={{ fontWeight: "700" }}>{formatDate(newTaskDate)}</span>
                 </div>
@@ -566,11 +566,11 @@ const Dashboard = () => {
                         height: "18px", 
                         borderRadius: "5px", 
                         cursor: "pointer",
-                        accentColor: "hsl(var(--destructive))"
+                        accentColor: "var(--destructive)"
                       }}
                     />
                   </div>
-                  <span style={{ fontWeight: "700", fontSize: "13px", color: isExam ? "hsl(var(--destructive))" : subColor, transition: "color 0.2s" }}>
+                  <span style={{ fontWeight: "700", fontSize: "13px", color: isExam ? "var(--destructive)" : subColor, transition: "color 0.2s" }}>
                     {isExam ? "🔥 Critical Deadline" : "Mark as Exam"}
                   </span>
                 </label>
@@ -578,7 +578,7 @@ const Dashboard = () => {
                 {selectedDate && (
                   <button 
                     onClick={() => { setSelectedDate(null); setNewTaskDate(todayISO); }}
-                    style={{ background: "none", border: "none", color: "hsl(var(--primary))", cursor: "pointer", fontSize: "13px", marginLeft: "auto", fontWeight: "800", display: "flex", alignItems: "center", gap: "4px" }}
+                    style={{ background: "none", border: "none", color: "var(--primary)", cursor: "pointer", fontSize: "13px", marginLeft: "auto", fontWeight: "800", display: "flex", alignItems: "center", gap: "4px" }}
                   >
                     Reset Filter
                   </button>
@@ -592,7 +592,7 @@ const Dashboard = () => {
               overflowY: "auto", 
               paddingRight: "10px",
               scrollbarWidth: "thin",
-              scrollbarColor: "hsl(var(--border)) transparent"
+              scrollbarColor: "var(--border) transparent"
             }}>
               {sortedTasks.length > 0 ? (
                 <div style={{ display: "grid", gap: "2px" }}>
@@ -623,7 +623,7 @@ const Dashboard = () => {
         <div className="lg:col-span-4 flex flex-col gap-8">
           
           {/* 1. Exam Countdown - Highlight Widget */}
-          <div style={{ boxShadow: "0 15px 35px hsl(var(--destructive) / 0.1)" }}>
+          <div style={{ boxShadow: "0 15px 35px color-mix(in srgb, var(--destructive), transparent 90%)" }}>
              <ExamCountdown />
           </div>
 
@@ -635,7 +635,7 @@ const Dashboard = () => {
 
           {/* 3. Small Stats Card (Optional extra) */}
           <div style={{ 
-            background: "linear-gradient(135deg, hsl(var(--card)), hsl(var(--muted) / 0.5))", 
+            background: "linear-gradient(135deg, var(--card), color-mix(in srgb, var(--muted), transparent 50%))", 
             padding: "24px", 
             borderRadius: "24px", 
             border: `1px solid ${border}`,
@@ -644,7 +644,7 @@ const Dashboard = () => {
             gap: "16px",
             boxShadow: "0 10px 25px rgba(0,0,0,0.02)"
           }}>
-            <div style={{ width: "48px", height: "48px", borderRadius: "14px", background: "hsl(var(--secondary) / 0.15)", display: "flex", alignItems: "center", justifyContent: "center", color: "hsl(var(--secondary))" }}>
+            <div style={{ width: "48px", height: "48px", borderRadius: "14px", background: "color-mix(in srgb, var(--secondary), transparent 85%)", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--secondary)" }}>
               <ShieldCheck size={24} />
             </div>
             <div>
@@ -661,3 +661,4 @@ const Dashboard = () => {
 };
 
 export default Dashboard;
+

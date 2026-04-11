@@ -49,8 +49,8 @@ const DetailedAnalytics = () => {
       minWidth: "180px",
       padding: "20px",
       borderRadius: "16px",
-      background: "hsl(var(--muted) / 0.15)",
-      border: `1px solid hsl(var(--border) / 0.3)`
+      background: "color-mix(in srgb, var(--muted), transparent 85%)",
+      border: `1px solid color-mix(in srgb, var(--border), transparent 70%)`
     }}>
       <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "12px" }}>
         <div style={{
@@ -77,10 +77,10 @@ const DetailedAnalytics = () => {
     <div style={{
       padding: "30px",
       borderRadius: "20px",
-      background: "hsl(var(--card) / 0.8)",
-      color: "hsl(var(--foreground))",
+      background: "color-mix(in srgb, var(--card), transparent 20%)",
+      color: "var(--foreground)",
       boxShadow: "0 10px 40px rgba(0,0,0,0.1)",
-      border: "1px solid hsl(var(--border) / 0.5)",
+      border: "1px solid color-mix(in srgb, var(--border), transparent 50%)",
       backdropFilter: "blur(12px)"
     }}>
       <h2 style={{ marginBottom: "24px" }}>📊 Pomodoro Breakdown</h2>
@@ -90,7 +90,7 @@ const DetailedAnalytics = () => {
         {/* Daily Focus Chart */}
         <div style={{ flex: 1, minWidth: "300px" }}>
           <h4 style={{ marginBottom: "20px", display: "flex", alignItems: "center", gap: "8px", fontWeight: "700", fontSize: "16px" }}>
-            <Clock size={20} color="hsl(var(--primary))" /> Daily Focus Hours
+            <Clock size={20} color="var(--primary)" /> Daily Focus Hours
           </h4>
           <div style={{ display: "flex", alignItems: "flex-end", gap: "6px", height: "320px", padding: "10px 0" }}>
             {dailyData.map(d => (
@@ -107,8 +107,8 @@ const DetailedAnalytics = () => {
                   width: "80%",
                   height: d.hours > 0 ? `${Math.max((d.hours / maxDaily) * 85, 15)}%` : "60px",
                   background: d.hours > 0 
-                    ? "linear-gradient(180deg, hsl(var(--primary)) 0%, hsl(var(--secondary)) 100%)"
-                    : "hsl(var(--primary) / 0.15)",
+                    ? "linear-gradient(180deg, var(--primary) 0%, var(--secondary) 100%)"
+                    : "color-mix(in srgb, var(--primary), transparent 85%)",
                   borderRadius: "10px",
                   minHeight: "60px",
                   display: "flex",
@@ -121,14 +121,14 @@ const DetailedAnalytics = () => {
                 }}>
                   <span style={{ 
                     fontSize: "14px", 
-                    color: d.hours > 0 ? "hsl(var(--primary-foreground))" : "hsl(var(--primary))", 
+                    color: d.hours > 0 ? "var(--primary-foreground)" : "var(--primary)", 
                     fontWeight: "700",
                     opacity: d.hours > 0 ? 1 : 0.7
                   }}>
                     {d.hours.toFixed(1)}h
                   </span>
                 </div>
-                <span style={{ fontSize: "14px", color: "hsl(var(--muted-foreground))", fontWeight: "600" }}>{d.day}</span>
+                <span style={{ fontSize: "14px", color: "var(--muted-foreground)", fontWeight: "600" }}>{d.day}</span>
               </div>
             ))}
           </div>
@@ -137,7 +137,7 @@ const DetailedAnalytics = () => {
         {/* Weekly Trend Chart */}
         <div style={{ flex: 1, minWidth: "300px" }}>
           <h4 style={{ marginBottom: "20px", display: "flex", alignItems: "center", gap: "8px", fontWeight: "700", fontSize: "16px" }}>
-            <TrendingUp size={20} color="hsl(var(--secondary))" /> Weekly Trend
+            <TrendingUp size={20} color="var(--secondary)" /> Weekly Trend
           </h4>
           <div style={{ display: "flex", alignItems: "flex-end", gap: "8px", height: "320px", padding: "10px 0" }}>
             {weeklyData.map(w => (
@@ -154,8 +154,8 @@ const DetailedAnalytics = () => {
                   width: "80%",
                   height: w.hours > 0 ? `${Math.max((w.hours / maxWeekly) * 85, 15)}%` : "60px",
                   background: w.hours > 0 
-                    ? "linear-gradient(180deg, hsl(var(--secondary)) 0%, hsl(var(--primary)) 100%)"
-                    : "hsl(var(--secondary) / 0.15)",
+                    ? "linear-gradient(180deg, var(--secondary) 0%, var(--primary) 100%)"
+                    : "color-mix(in srgb, var(--secondary), transparent 85%)",
                   borderRadius: "10px",
                   minHeight: "60px",
                   display: "flex",
@@ -168,14 +168,14 @@ const DetailedAnalytics = () => {
                 }}>
                   <span style={{ 
                     fontSize: "14px", 
-                    color: w.hours > 0 ? "hsl(var(--secondary-foreground))" : "hsl(var(--secondary))", 
+                    color: w.hours > 0 ? "var(--secondary-foreground)" : "var(--secondary)", 
                     fontWeight: "700",
                     opacity: w.hours > 0 ? 1 : 0.7
                   }}>
                     {w.hours < 1 && w.hours > 0 ? `${Math.round(w.hours * 60)}m` : `${w.hours.toFixed(1)}h`}
                   </span>
                 </div>
-                <span style={{ fontSize: "14px", color: "hsl(var(--muted-foreground))", fontWeight: "600" }}>{w.week}</span>
+                <span style={{ fontSize: "14px", color: "var(--muted-foreground)", fontWeight: "600" }}>{w.week}</span>
               </div>
             ))}
           </div>
@@ -186,8 +186,8 @@ const DetailedAnalytics = () => {
       <div style={{ 
         padding: "24px", 
         borderRadius: "16px",
-        background: "hsl(var(--muted) / 0.1)",
-        border: "1px solid hsl(var(--border) / 0.3)",
+        background: "color-mix(in srgb, var(--muted), transparent 90%)",
+        border: "1px solid color-mix(in srgb, var(--border), transparent 70%)",
         marginBottom: "30px"
       }}>
         <h4 style={{ marginBottom: "20px", fontWeight: "700", fontSize: "16px" }}>Session Stats</h4>
@@ -213,10 +213,10 @@ const DetailedAnalytics = () => {
       <div style={{ 
         padding: "24px", 
         borderRadius: "16px",
-        background: "linear-gradient(135deg, hsl(var(--primary) / 0.1), hsl(var(--secondary) / 0.1))",
-        border: "1px solid hsl(var(--primary) / 0.2)"
+        background: "linear-gradient(135deg, color-mix(in srgb, var(--primary), transparent 90%), color-mix(in srgb, var(--secondary), transparent 90%))",
+        border: "1px solid color-mix(in srgb, var(--primary), transparent 80%)"
       }}>
-        <h4 style={{ marginBottom: "20px", fontWeight: "700", fontSize: "16px", color: "hsl(var(--primary))" }}>💡 Insights</h4>
+        <h4 style={{ marginBottom: "20px", fontWeight: "700", fontSize: "16px", color: "var(--primary)" }}>💡 Insights</h4>
         <div style={{ display: "flex", gap: "16px", flexWrap: "wrap" }}>
           <StatCard
             icon={Clock}

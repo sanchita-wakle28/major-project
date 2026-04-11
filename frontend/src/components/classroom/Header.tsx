@@ -2,18 +2,26 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useAppContext } from '../../context/AppContext';
 import { getLevelFromXP } from '../../lib/xpUtils';
-import { Bell, Moon, Sun, Search, Menu, User, Settings, LogOut, Users, ChevronDown, Palette } from 'lucide-react';
+import { formatDistanceToNow } from 'date-fns';
+import { Bell, Moon, Sun, Search, Menu, User, Settings, LogOut, Users, ChevronDown, Palette, Edit3, Trash2, CheckCircle } from 'lucide-react';
 import AccountSwitcher from './AccountSwitcher';
 
 const Header = () => {
   const { currentUser, logout, isDemoMode, exitDemoMode } = useAuth();
-  const { theme, palette, setPalette, toggleTheme, notifications, setSidebarOpen, sidebarOpen } = useAppContext();
+  const { theme, palette, setPalette, toggleTheme, notifications, markNotificationAsRead, clearNotifications, setSidebarOpen, sidebarOpen, setSelectedUser } = useAppContext();
+
+  const userLevel = currentUser ? getLevelFromXP(currentUser.xp) : 1;
+  const userAvatar = currentUser?.name ? currentUser.name.charAt(0).toUpperCase() : "S";
+  const userName = currentUser ? currentUser.name : "Student";
+  const userXP = currentUser ? currentUser.xp.toLocaleString() : 0;
 
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
   const [showPalettes, setShowPalettes] = useState(false);
   const [showAccountSwitcher, setShowAccountSwitcher] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [isEditingUsername, setIsEditingUsername] = useState(false);
+  const [newUsername, setNewUsername] = useState('');
 
   const notificationRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
@@ -38,35 +46,53 @@ const Header = () => {
 
   const unreadCount = notifications.filter(n => n.unread).length;
 
-  // Provide fallbacks if currentUser is undefined during logout
-  const userLevel = currentUser ? getLevelFromXP(currentUser.xp) : 1;
-  const userAvatar = currentUser?.name ? currentUser.name.charAt(0).toUpperCase() : "S";
-  const userName = currentUser ? currentUser.name : "Student";
-  const userXP = currentUser ? currentUser.xp.toLocaleString() : 0;
+  const handleUsernameChange = async () => {
+    if (!newUsername.trim() || newUsername === userName) {
+      setIsEditingUsername(false);
+      return;
+    }
 
-  return (
+    try {
+      const { setUsernameOnBackend } = await import('../../services/backendApi');
+      const result = await setUsernameOnBackend(newUsername);
+      
+      if (result.success) {
+        window.location.reload(); 
+      } else {
+        alert(result.error || "Failed to update username");
+      }
+    } catch (err) {
+      console.error("Username update failed", err);
+    }
+    setIsEditingUsername(false);
+  };
+
+  const changeCount = currentUser?.usernameChangeCount || 0;
+  const studyStreak = currentUser?.streaks?.study || 0;
+  const dailyStreak = currentUser?.streaks?.daily || 0;
+  const canChange = changeCount === 0 || (studyStreak >= 7 && dailyStreak >= 30);  return (
     <header style={{
       position: 'fixed',
       top: 0,
       left: 0,
       right: 0,
       height: '70px',
-      background: 'hsl(var(--background) / 0.85)',
+      background: 'color-mix(in srgb, var(--background), transparent 15%)',
       backdropFilter: 'blur(20px)',
-      borderBottom: `1px solid hsl(var(--border) / 0.3)`,
+      borderBottom: `1px solid color-mix(in srgb, var(--border), transparent 70%)`,
       display: 'flex',
       alignItems: 'center',
       padding: '0 20px',
       gap: '20px',
       zIndex: 1000,
-      boxShadow: '0 4px 20px hsl(var(--primary) / 0.1)'
+      boxShadow: '0 4px 20px color-mix(in srgb, var(--primary), transparent 90%)'
     }}>
       <button
         onClick={() => setSidebarOpen(!sidebarOpen)}
         style={{
           background: 'transparent',
           border: 'none',
-          color: 'hsl(var(--foreground))',
+          color: 'var(--foreground)',
           cursor: 'pointer',
           padding: '8px',
           borderRadius: '8px',
@@ -74,7 +100,7 @@ const Header = () => {
           alignItems: 'center',
           transition: 'all 0.2s'
         }}
-        onMouseEnter={e => e.currentTarget.style.background = 'hsl(var(--primary) / 0.15)'}
+        onMouseEnter={e => e.currentTarget.style.background = 'color-mix(in srgb, var(--primary), transparent 85%)'}
         onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
       >
         <Menu size={24} />
@@ -83,7 +109,7 @@ const Header = () => {
       <h1 style={{
         fontSize: '28px',
         fontWeight: '900',
-        background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))',
+        background: 'linear-gradient(135deg, var(--primary), var(--secondary))',
         WebkitBackgroundClip: 'text',
         WebkitTextFillColor: 'transparent',
         margin: 0
@@ -97,7 +123,7 @@ const Header = () => {
           left: '15px',
           top: '50%',
           transform: 'translateY(-50%)',
-          color: 'hsl(var(--muted-foreground))'
+          color: 'var(--muted-foreground)'
         }} />
         <input
           type="text"
@@ -108,9 +134,9 @@ const Header = () => {
             width: '100%',
             padding: '12px 15px 12px 45px',
             borderRadius: '12px',
-            border: `1px solid hsl(var(--border) / 0.5)`,
-            background: 'hsl(var(--card) / 0.8)',
-            color: 'hsl(var(--foreground))',
+            border: `1px solid color-mix(in srgb, var(--border), transparent 50%)`,
+            background: 'color-mix(in srgb, var(--card), transparent 20%)',
+            color: 'var(--foreground)',
             fontSize: '14px',
             outline: 'none',
             transition: 'all 0.2s',
@@ -123,7 +149,7 @@ const Header = () => {
         <button
           onClick={toggleTheme}
           style={{
-            background: 'hsl(var(--muted) / 0.5)',
+            background: 'color-mix(in srgb, var(--muted), transparent 50%)',
             border: 'none',
             borderRadius: '50%',
             width: '40px',
@@ -132,7 +158,7 @@ const Header = () => {
             alignItems: 'center',
             justifyContent: 'center',
             cursor: 'pointer',
-            color: 'hsl(var(--primary))',
+            color: 'var(--primary)',
             transition: 'all 0.2s'
           }}
           onMouseEnter={e => e.currentTarget.style.transform = 'scale(1.1)'}
@@ -148,15 +174,17 @@ const Header = () => {
               display: 'flex',
               alignItems: 'center',
               gap: '10px',
-              padding: '8px 15px',
-              background: 'hsl(var(--card) / 0.8)',
+              padding: '0 15px',
+              height: '40px',
+              background: 'color-mix(in srgb, var(--card), transparent 20%)',
               borderRadius: '20px',
-              border: `1px solid hsl(var(--border) / 0.3)`,
+              border: `1px solid color-mix(in srgb, var(--border), transparent 70%)`,
               cursor: 'pointer',
               transition: 'all 0.2s',
-              color: 'hsl(var(--foreground))',
+              color: 'var(--foreground)',
               fontWeight: '600',
-              fontSize: '13px'
+              fontSize: '13px',
+              marginTop: '2px'
             }}
           >
             <div style={{
@@ -164,49 +192,46 @@ const Header = () => {
               height: '14px',
               borderRadius: '50%',
             background: [
-                { id: 'bloodmoon', color: '#af0000' },
-                { id: 'solarflare', color: '#ff4500' },
-                { id: 'midas', color: '#ffbf00' },
-                { id: 'enchanted', color: '#008b8b' },
-                { id: 'phantom', color: '#31511e' },
-                { id: 'abyssal', color: '#007ba7' },
-                { id: 'celestial', color: '#002366' },
-                { id: 'cyber', color: '#4b0082' },
-                { id: 'amethyst', color: '#9966cc' },
-                { id: 'sakura', color: '#ffb7c5' },
-                { id: 'obsidian', color: '#1a1a1b' },
-                { id: 'platinum', color: '#c0c0c0' },
-              ].find(p => p.id === palette)?.color || 'hsl(var(--primary))',
-              boxShadow: '0 0 8px hsl(var(--primary) / 0.3)'
+                { id: 'bloodmoon', color: '#ff0000' },
+                { id: 'solstice', color: '#ff8c00' },
+                { id: 'sahara', color: '#d2b48c' },
+                { id: 'enchanted', color: '#10b981' },
+                { id: 'shadow', color: '#064e3b' },
+                { id: 'cyber', color: '#00ffff' },
+                { id: 'abyssal', color: '#1e3a8a' },
+                { id: 'amethyst', color: '#8b5cf6' },
+                { id: 'synthwave', color: '#ff00ff' },
+                { id: 'sakura', color: '#f472b6' },
+                { id: 'obsidian', color: '#6b7280' },
+              ].find(p => p.id === palette)?.color || 'var(--primary)',
+              boxShadow: '0 0 8px color-mix(in srgb, var(--primary), transparent 70%)'
             }} />
             <span className="hidden md:block">
               {[
-                { id: 'bloodmoon', name: 'Blood Moon' },
-                { id: 'solarflare', name: 'Solar Flare' },
-                { id: 'midas', name: 'Midas Touch' },
-                { id: 'enchanted', name: 'Enchanted Grove' },
-                { id: 'phantom', name: 'Phantom Woods' },
-                { id: 'abyssal', name: 'Abyssal Azure' },
-                { id: 'celestial', name: 'Celestial Void' },
-                { id: 'cyber', name: 'Cyber Neon' },
-                { id: 'amethyst', name: 'Amethyst Aura' },
-                { id: 'sakura', name: 'Sakura Petal' },
-                { id: 'obsidian', name: 'Obsidian Slate' },
-                { id: 'platinum', name: 'Platinum Luxe' },
+                { id: 'bloodmoon', color: '#ff0000', name: 'Blood Moon' },
+                { id: 'solstice', color: '#ff8c00', name: 'Solstice Flare' },
+                { id: 'sahara', color: '#d2b48c', name: 'Sahara Zen' },
+                { id: 'enchanted', color: '#10b981', name: 'Enchanted Grove' },
+                { id: 'shadow', color: '#064e3b', name: 'Shadow Woods' },
+                { id: 'cyber', color: '#00ffff', name: 'Cyber Neon' },
+                { id: 'abyssal', color: '#1e3a8a', name: 'Abyssal Azure' },
+                { id: 'amethyst', color: '#8b5cf6', name: 'Amethyst Aura' },
+                { id: 'synthwave', color: '#ff00ff', name: 'Synthwave Dream' },
+                { id: 'sakura', color: '#f472b6', name: 'Sakura Blooms' },
+                { id: 'obsidian', color: '#6b7280', name: 'Obsidian Onyx' },
               ].find(p => p.id === palette)?.name || 'Theme'}
             </span>
             <ChevronDown size={14} style={{ transform: showPalettes ? 'rotate(180deg)' : 'rotate(0)', transition: 'transform 0.2s' }} />
           </button>
-...
           {showPalettes && (
             <div style={{
               position: 'absolute',
-              top: '45px',
+              top: '58px',
               right: 0,
               width: '210px',
-              background: 'hsl(var(--card))',
+              background: 'var(--card)',
               borderRadius: '12px',
-              border: `1px solid hsl(var(--border) / 0.5)`,
+              border: `1px solid color-mix(in srgb, var(--border), transparent 50%)`,
               boxShadow: '0 10px 30px rgba(0,0,0,0.2)',
               padding: '8px',
               zIndex: 1100,
@@ -217,18 +242,17 @@ const Header = () => {
               overflowY: 'auto'
             }}>
               {[
-                { id: 'bloodmoon', color: '#af0000', name: 'Blood Moon' },
-                { id: 'solarflare', color: '#ff4500', name: 'Solar Flare' },
-                { id: 'midas', color: '#ffbf00', name: 'Midas Touch' },
-                { id: 'enchanted', color: '#008b8b', name: 'Enchanted Grove' },
-                { id: 'phantom', color: '#31511e', name: 'Phantom Woods' },
-                { id: 'abyssal', color: '#007ba7', name: 'Abyssal Azure' },
-                { id: 'celestial', color: '#002366', name: 'Celestial Void' },
-                { id: 'cyber', color: '#4b0082', name: 'Cyber Neon' },
-                { id: 'amethyst', color: '#9966cc', name: 'Amethyst Aura' },
-                { id: 'sakura', color: '#ffb7c5', name: 'Sakura Petal' },
-                { id: 'obsidian', color: '#1a1a1b', name: 'Obsidian Slate' },
-                { id: 'platinum', color: '#c0c0c0', name: 'Platinum Luxe' },
+                { id: 'bloodmoon', color: '#ff0000', name: 'Blood Moon' },
+                { id: 'solstice', color: '#ff8c00', name: 'Solstice Flare' },
+                { id: 'sahara', color: '#d2b48c', name: 'Sahara Zen' },
+                { id: 'enchanted', color: '#10b981', name: 'Enchanted Grove' },
+                { id: 'shadow', color: '#064e3b', name: 'Shadow Woods' },
+                { id: 'cyber', color: '#00ffff', name: 'Cyber Neon' },
+                { id: 'abyssal', color: '#1e3a8a', name: 'Abyssal Azure' },
+                { id: 'amethyst', color: '#8b5cf6', name: 'Amethyst Aura' },
+                { id: 'synthwave', color: '#ff00ff', name: 'Synthwave Dream' },
+                { id: 'sakura', color: '#f472b6', name: 'Sakura Blooms' },
+                { id: 'obsidian', color: '#6b7280', name: 'Obsidian Onyx' },
               ].map(p => (
                 <button
                   key={p.id}
@@ -240,8 +264,8 @@ const Header = () => {
                     padding: '8px 12px',
                     borderRadius: '8px',
                     border: 'none',
-                    background: palette === p.id ? 'hsl(var(--primary) / 0.1)' : 'transparent',
-                    color: palette === p.id ? 'hsl(var(--primary))' : 'hsl(var(--foreground))',
+                    background: palette === p.id ? 'color-mix(in srgb, var(--primary), transparent 90%)' : 'transparent',
+                    color: palette === p.id ? 'var(--primary)' : 'var(--foreground)',
                     cursor: 'pointer',
                     transition: 'all 0.15s',
                     width: '100%',
@@ -250,7 +274,7 @@ const Header = () => {
                     fontSize: '13px'
                   }}
                   onMouseEnter={e => {
-                    if (palette !== p.id) e.currentTarget.style.background = 'hsl(var(--muted) / 0.5)';
+                    if (palette !== p.id) e.currentTarget.style.background = 'color-mix(in srgb, var(--muted), transparent 50%)';
                   }}
                   onMouseLeave={e => {
                     if (palette !== p.id) e.currentTarget.style.background = 'transparent';
@@ -261,7 +285,7 @@ const Header = () => {
                     height: '12px',
                     borderRadius: '50%',
                     background: p.color,
-                    border: palette === p.id ? '2px solid hsl(var(--foreground))' : 'none',
+                    border: palette === p.id ? '2px solid var(--foreground)' : 'none',
                     flexShrink: 0
                   }} />
                   <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</span>
@@ -285,7 +309,7 @@ const Header = () => {
               alignItems: 'center',
               justifyContent: 'center',
               cursor: 'pointer',
-              color: 'hsl(var(--foreground))',
+              color: 'var(--foreground)',
               position: 'relative',
               transition: 'all 0.2s'
             }}
@@ -296,8 +320,8 @@ const Header = () => {
                 position: 'absolute',
                 top: '-2px',
                 right: '-2px',
-                background: 'hsl(var(--destructive))',
-                color: 'hsl(var(--destructive-foreground))',
+                background: 'var(--destructive)',
+                color: 'var(--destructive-foreground)',
                 borderRadius: '50%',
                 width: '18px',
                 height: '18px',
@@ -325,25 +349,52 @@ const Header = () => {
               maxHeight: '400px',
               overflowY: 'auto'
             }}>
-              <h3 style={{ margin: '0 0 15px 0', fontSize: '16px', color: theme === 'light' ? '#1a1a2e' : '#fff' }}>
-                Notifications
-              </h3>
-              {notifications.map(notif => (
-                <div key={notif.id} style={{
-                  padding: '12px',
-                  background: notif.unread
-                    ? (theme === 'light' ? 'rgba(0,123,255,0.1)' : 'rgba(0,123,255,0.2)')
-                    : 'transparent',
-                  borderRadius: '8px',
-                  marginBottom: '8px',
-                  cursor: 'pointer'
-                }}>
-                  <p style={{ margin: '0 0 5px 0', fontSize: '14px', color: theme === 'light' ? '#1a1a2e' : '#fff' }}>
-                    {notif.text}
-                  </p>
-                  <p style={{ margin: 0, fontSize: '12px', color: '#64748b' }}>{notif.time}</p>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '0 0 15px 0' }}>
+                <h3 style={{ margin: 0, fontSize: '16px', color: theme === 'light' ? '#1a1a2e' : '#fff' }}>
+                  Notifications
+                </h3>
+                {notifications.length > 0 && (
+                  <button 
+                    onClick={clearNotifications}
+                    style={{ background: 'none', border: 'none', color: 'var(--primary)', fontSize: '12px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
+                  >
+                    <Trash2 size={12} /> Clear All
+                  </button>
+                )}
+              </div>
+              {notifications.length === 0 ? (
+                <div style={{ textAlign: 'center', padding: '20px', color: '#64748b', fontSize: '14px' }}>
+                  No new notifications
                 </div>
-              ))}
+              ) : (
+                notifications.map(notif => (
+                  <div 
+                    key={notif.id} 
+                    onClick={() => markNotificationAsRead(notif.id)}
+                    style={{
+                      padding: '12px',
+                      background: notif.unread
+                        ? (theme === 'light' ? 'rgba(0,123,255,0.05)' : 'rgba(255,255,255,0.05)')
+                        : 'transparent',
+                      borderRadius: '8px',
+                      marginBottom: '8px',
+                      cursor: 'pointer',
+                      border: notif.unread ? `1px solid color-mix(in srgb, var(--primary), transparent 80%)` : '1px solid transparent',
+                      transition: 'all 0.2s'
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px' }}>
+                      <p style={{ margin: '0 0 5px 0', fontSize: '14px', color: theme === 'light' ? '#1a1a2e' : '#fff', fontWeight: notif.unread ? '600' : '400' }}>
+                        {notif.text}
+                      </p>
+                      {notif.unread && <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--primary)', flexShrink: 0, marginTop: '4px' }} />}
+                    </div>
+                    <p style={{ margin: 0, fontSize: '11px', color: '#64748b' }}>
+                      {formatDistanceToNow(new Date(notif.timestamp), { addSuffix: true })}
+                    </p>
+                  </div>
+                ))
+              )}
             </div>
           )}
         </div>
@@ -352,7 +403,7 @@ const Header = () => {
           <button
             onClick={() => setShowProfile(!showProfile)}
             style={{
-              background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))',
+              background: 'linear-gradient(135deg, var(--primary), var(--secondary))',
               border: 'none',
               borderRadius: '50%',
               width: '40px',
@@ -361,11 +412,11 @@ const Header = () => {
               alignItems: 'center',
               justifyContent: 'center',
               cursor: 'pointer',
-              color: 'hsl(var(--primary-foreground))',
+              color: 'var(--primary-foreground)',
               fontSize: '20px',
               fontWeight: '800',
               transition: 'all 0.2s',
-              boxShadow: '0 4px 12px hsl(var(--primary) / 0.3)'
+              boxShadow: '0 4px 12px color-mix(in srgb, var(--primary), transparent 70%)'
             }}
             onMouseEnter={e => e.currentTarget.style.transform = 'scale(1.1)'}
             onMouseLeave={e => e.currentTarget.style.transform = 'scale(1)'}
@@ -386,8 +437,8 @@ const Header = () => {
               color: theme === 'light' ? '#1a1a2e' : '#fff'
             }}>
               <div style={{ padding: '15px 10px', borderBottom: '1px solid rgba(255,255,255,0.1)', marginBottom: '10px' }}>
-                <div style={{ fontWeight: '600', fontSize: '16px' }}>{userName}</div>
-                <div style={{ fontSize: '12px', color: '#94a3b8' }}>Level {userLevel} • {userXP} XP</div>
+                <div style={{ fontWeight: '700', fontSize: '16px', color: 'var(--primary)' }}>{userName}</div>
+                <div style={{ fontSize: '12px', color: '#94a3b8', marginTop: '4px' }}>Level {userLevel} • <strong>{userXP} XP</strong></div>
               </div>
 
               {isDemoMode ? (
@@ -407,7 +458,20 @@ const Header = () => {
                   <Users size={16} /> View Demo Users
                 </div>
               )}
-
+              <div style={{ padding: '4px 0', borderBottom: '1px solid rgba(255,255,255,0.05)', marginBottom: '4px' }}>
+                <div
+                  onClick={() => {
+                    setShowProfile(false);
+                    setSelectedUser(currentUser);
+                  }}
+                  style={{ padding: '10px', cursor: 'pointer', borderRadius: '8px', transition: 'all 0.2s', display: 'flex', alignItems: 'center', gap: '10px' }}
+                  onMouseEnter={e => e.currentTarget.style.background = 'color-mix(in srgb, var(--primary), transparent 90%)'}
+                  onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                  <User size={16} /> 
+                  <div style={{ flex: 1, fontWeight: '700' }}>View Full Profile</div>
+                  <span style={{ fontSize: '10px', background: 'var(--primary)', color: 'white', padding: '2px 6px', borderRadius: '4px', fontWeight: '800' }}>NEW</span>
+                </div>
+              </div>
               <div
                 onClick={() => { setShowProfile(false); logout(); }}
                 style={{ padding: '10px', cursor: 'pointer', borderRadius: '8px', transition: 'all 0.2s', color: '#ef4444', display: 'flex', alignItems: 'center', gap: '10px' }}

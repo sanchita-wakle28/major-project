@@ -5,7 +5,7 @@ export const getSubjectColor = (title: string): string => {
   if (t.includes('exam') || t.includes('test') || t.includes('deadline') || t.includes('quiz')) return "hsl(0, 84%, 60%)"; // red
   if (t.includes('coding') || t.includes('java') || t.includes('python') || t.includes('cs') || t.includes('ds')) return "hsl(262, 83%, 58%)"; // purple
   if (t.includes('history') || t.includes('civics') || t.includes('english')) return "hsl(31, 95%, 58%)"; // orange
-  return "hsl(var(--primary))";
+  return "var(--primary)";
 };
 
 export const getStressLevel = (tasks: any[]): 'low' | 'medium' | 'high' => {
@@ -50,3 +50,4 @@ export const getSubjectDistribution = (tasks: any[]) => {
     .filter(([_, count]) => count > 0)
     .map(([label, value]) => ({ label, value }));
 };
+

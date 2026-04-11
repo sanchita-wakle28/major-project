@@ -298,10 +298,10 @@ const TaskScheduler = () => {
     <div style={{
       padding: "30px",
       borderRadius: "24px",
-      background: "hsl(var(--card) / 0.8)",
-      color: "hsl(var(--foreground))",
+      background: "color-mix(in srgb, var(--card), transparent 20%)",
+      color: "var(--foreground)",
       boxShadow: "0 20px 60px rgba(0,0,0,0.15)",
-      border: "1px solid hsl(var(--border) / 0.5)",
+      border: "1px solid color-mix(in srgb, var(--border), transparent 50%)",
       backdropFilter: "blur(16px)"
     }}>
       <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "16px" }}>
@@ -319,32 +319,32 @@ const TaskScheduler = () => {
           fontSize: "12px",
           padding: "6px 12px",
           borderRadius: "6px",
-          background: "hsl(var(--secondary) / 0.2)",
-          color: "hsl(var(--secondary))",
+          background: "color-mix(in srgb, var(--secondary), transparent 80%)",
+          color: "var(--secondary)",
           fontWeight: "700"
         }}>+15 XP on-time</span>
         <span style={{
           fontSize: "12px",
           padding: "6px 12px",
           borderRadius: "6px",
-          background: "hsl(var(--primary) / 0.2)",
-          color: "hsl(var(--primary))",
+          background: "color-mix(in srgb, var(--primary), transparent 80%)",
+          color: "var(--primary)",
           fontWeight: "700"
         }}>+100 XP time bonus</span>
         <span style={{
           fontSize: "12px",
           padding: "6px 12px",
           borderRadius: "6px",
-          background: "hsl(var(--destructive) / 0.2)",
-          color: "hsl(var(--destructive))",
+          background: "color-mix(in srgb, var(--destructive), transparent 80%)",
+          color: "var(--destructive)",
           fontWeight: "700"
         }}>-5 XP if missed</span>
         <span style={{
           fontSize: "12px",
           padding: "6px 12px",
           borderRadius: "6px",
-          background: "hsl(var(--muted) / 0.2)",
-          color: "hsl(var(--muted-foreground))",
+          background: "color-mix(in srgb, var(--muted), transparent 80%)",
+          color: "var(--muted-foreground)",
           fontWeight: "700"
         }}>{tasksRemaining} tasks left (24h)</span>
       </div>
@@ -367,9 +367,9 @@ const TaskScheduler = () => {
               minWidth: "180px",
               padding: "14px 18px",
               borderRadius: "12px",
-              border: `1px solid hsl(var(--border) / 0.5)`,
-              background: "hsl(var(--background) / 0.5)",
-              color: "hsl(var(--foreground))",
+              border: `1px solid color-mix(in srgb, var(--border), transparent 50%)`,
+              background: "color-mix(in srgb, var(--background), transparent 50%)",
+              color: "var(--foreground)",
               outline: "none",
               fontSize: "15px",
               fontWeight: "600"
@@ -384,9 +384,9 @@ const TaskScheduler = () => {
           gap: "16px",
           padding: "16px 20px",
           borderRadius: "14px",
-          background: "hsl(var(--primary) / 0.1)",
+          background: "color-mix(in srgb, var(--primary), transparent 90%)",
           flexWrap: "wrap",
-          border: "1px solid hsl(var(--primary) / 0.2)"
+          border: "1px solid color-mix(in srgb, var(--primary), transparent 80%)"
         }}>
           <span style={{ fontWeight: "700", fontSize: "14px" }}>Want +100 XP time bonus?</span>
           <div style={{ display: "flex", gap: "10px" }}>
@@ -397,8 +397,8 @@ const TaskScheduler = () => {
                 borderRadius: "8px",
                 border: "none",
                 cursor: "pointer",
-                background: wantsTimeBonus ? "hsl(var(--secondary))" : "hsl(var(--muted) / 0.2)",
-                color: wantsTimeBonus ? "hsl(var(--secondary-foreground))" : "hsl(var(--foreground))",
+                background: wantsTimeBonus ? "var(--secondary)" : "color-mix(in srgb, var(--muted), transparent 80%)",
+                color: wantsTimeBonus ? "var(--secondary-foreground)" : "var(--foreground)",
                 fontSize: "14px",
                 fontWeight: "700"
               }}
@@ -412,8 +412,8 @@ const TaskScheduler = () => {
                 borderRadius: "8px",
                 border: "none",
                 cursor: "pointer",
-                background: !wantsTimeBonus ? "hsl(var(--destructive))" : "hsl(var(--muted) / 0.2)",
-                color: !wantsTimeBonus ? "hsl(var(--destructive-foreground))" : "hsl(var(--foreground))",
+                background: !wantsTimeBonus ? "var(--destructive)" : "color-mix(in srgb, var(--muted), transparent 80%)",
+                color: !wantsTimeBonus ? "var(--destructive-foreground)" : "var(--foreground)",
                 fontSize: "14px",
                 fontWeight: "700"
               }}
@@ -431,9 +431,9 @@ const TaskScheduler = () => {
             gap: "10px",
             padding: "14px 18px",
             borderRadius: "12px",
-            background: "hsl(var(--muted) / 0.15)",
+            background: "color-mix(in srgb, var(--muted), transparent 85%)",
             flexWrap: "wrap",
-            border: `1px solid hsl(var(--border) / 0.3)`
+            border: `1px solid color-mix(in srgb, var(--border), transparent 70%)`
           }}>
             <span style={{ fontWeight: "700", fontSize: "14px" }}>Set Time:</span>
             <input
@@ -450,8 +450,8 @@ const TaskScheduler = () => {
                 padding: "10px",
                 borderRadius: "8px",
                 border: "none",
-                background: "hsl(var(--muted) / 0.3)",
-                color: "hsl(var(--foreground))",
+                background: "color-mix(in srgb, var(--muted), transparent 70%)",
+                color: "var(--foreground)",
                 outline: "none",
                 textAlign: "center",
                 fontSize: "16px",
@@ -473,8 +473,8 @@ const TaskScheduler = () => {
                 padding: "10px",
                 borderRadius: "8px",
                 border: "none",
-                background: "hsl(var(--muted) / 0.3)",
-                color: "hsl(var(--foreground))",
+                background: "color-mix(in srgb, var(--muted), transparent 70%)",
+                color: "var(--foreground)",
                 outline: "none",
                 textAlign: "center",
                 fontSize: "16px",
@@ -488,16 +488,16 @@ const TaskScheduler = () => {
                 padding: "10px 14px",
                 borderRadius: "8px",
                 border: "none",
-                background: "hsl(var(--muted) / 0.3)",
-                color: "hsl(var(--foreground))",
+                background: "color-mix(in srgb, var(--muted), transparent 70%)",
+                color: "var(--foreground)",
                 outline: "none",
                 cursor: "pointer",
                 fontSize: "16px",
                 fontWeight: "700"
               }}
             >
-              <option value="AM" style={{ background: "hsl(var(--card))" }}>AM</option>
-              <option value="PM" style={{ background: "hsl(var(--card))" }}>PM</option>
+              <option value="AM" style={{ background: "var(--card)" }}>AM</option>
+              <option value="PM" style={{ background: "var(--card)" }}>PM</option>
             </select>
           </div>
         )}
@@ -510,8 +510,8 @@ const TaskScheduler = () => {
             borderRadius: "12px",
             border: "none",
             cursor: "pointer",
-            background: "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))",
-            color: "hsl(var(--primary-foreground))",
+            background: "linear-gradient(135deg, var(--primary), var(--secondary))",
+            color: "var(--primary-foreground)",
             fontWeight: "700",
             fontSize: "16px",
             display: "flex",
@@ -539,7 +539,7 @@ const TaskScheduler = () => {
             cursor: "pointer",
             fontSize: "24px",
             fontWeight: "700",
-            color: "hsl(var(--foreground))",
+            color: "var(--foreground)",
             padding: "8px 16px"
           }}>←</button>
           <h3 style={{ margin: 0, fontWeight: "700", fontSize: "20px" }}>{formatMonth(viewMonth)}</h3>
@@ -549,7 +549,7 @@ const TaskScheduler = () => {
             cursor: "pointer",
             fontSize: "24px",
             fontWeight: "700",
-            color: "hsl(var(--foreground))",
+            color: "var(--foreground)",
             padding: "8px 16px"
           }}>→</button>
         </div>
@@ -589,13 +589,13 @@ const TaskScheduler = () => {
                   borderRadius: "10px",
                   cursor: canSelect ? "pointer" : "not-allowed",
                   background: isToday 
-                    ? "hsl(var(--primary) / 0.3)" 
+                    ? "color-mix(in srgb, var(--primary), transparent 70%)" 
                     : selectedDate === dateStr 
-                      ? "hsl(var(--secondary) / 0.3)" 
+                      ? "color-mix(in srgb, var(--secondary), transparent 70%)" 
                       : "transparent",
                   border: taskCount > 0 
-                    ? `2px solid hsl(var(--secondary))` 
-                    : `1px solid hsl(var(--border) / 0.3)`,
+                    ? `2px solid var(--secondary)` 
+                    : `1px solid color-mix(in srgb, var(--border), transparent 70%)`,
                   position: "relative",
                   opacity: canSelect ? 1 : 0.4
                 }}
@@ -609,7 +609,7 @@ const TaskScheduler = () => {
                     transform: "translateX(-50%)",
                     fontSize: "11px",
                     fontWeight: "700",
-                    color: 'hsl(var(--secondary))'
+                    color: 'var(--secondary)'
                   }}>{taskCount}</div>
                 )}
               </div>
@@ -644,9 +644,9 @@ const TaskScheduler = () => {
                   padding: "16px",
                   borderRadius: "14px",
                   background: isToday 
-                    ? "hsl(var(--secondary) / 0.15)" 
-                    : "hsl(var(--muted) / 0.1)",
-                  border: isToday ? "2px solid hsl(var(--secondary) / 0.4)" : "1px solid hsl(var(--border) / 0.3)",
+                    ? "color-mix(in srgb, var(--secondary), transparent 85%)" 
+                    : "color-mix(in srgb, var(--muted), transparent 90%)",
+                  border: isToday ? "2px solid color-mix(in srgb, var(--secondary), transparent 60%)" : "1px solid color-mix(in srgb, var(--border), transparent 70%)",
                   display: "flex",
                   alignItems: "center",
                   gap: "14px"
@@ -667,7 +667,7 @@ const TaskScheduler = () => {
                         <>
                           <span>•</span>
                           <span>{formatTime12h(task.scheduledTime)}</span>
-                          <span style={{ color: "hsl(var(--secondary))", fontWeight: "800" }}>+100 XP bonus</span>
+                          <span style={{ color: "var(--secondary)", fontWeight: "800" }}>+100 XP bonus</span>
                         </>
                       )}
                     </div>

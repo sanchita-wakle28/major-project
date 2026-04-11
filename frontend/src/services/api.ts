@@ -174,7 +174,7 @@ export const registerUser = async (
           { day: "Sun", hours: 0 }
         ],
         weeklyData: [{ week: "W1", hours: 0 }, { week: "W2", hours: 0 }, { week: "W3", hours: 0 }, { week: "W4", hours: 0 }],
-        streakCalendar: [{ date: new Date().toISOString().split('T')[0], loggedIn: true, studyCompleted: false }],
+        streakCalendar: [{ date: toLocalISODate(), loggedIn: true, studyCompleted: false }],
         penaltyHistory: [],
         lastLoginDate: null
       });
@@ -256,7 +256,7 @@ export const registerUser = async (
     longestStreak: 0,
     tasksPendingCount: 0,
     penaltyHistory: [],
-    streakCalendar: [{ date: todayStr, loggedIn: true, studyCompleted: false }],
+    streakCalendar: [{ date: toLocalISODate(), loggedIn: true, studyCompleted: false }],
     currentStreak: 0
   };
 
@@ -569,3 +569,4 @@ export const syncUserToStore = (user: User): void => {
     window.dispatchEvent(new CustomEvent('registeredUsersUpdated'));
   }
 };
+

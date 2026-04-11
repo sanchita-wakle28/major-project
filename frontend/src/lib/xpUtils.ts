@@ -138,3 +138,4 @@ export const XP_PROGRESSION = [
   { level: 50, totalXP: 150000 },
   { level: 100, totalXP: 1000000 },
 ];
+

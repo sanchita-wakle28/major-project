@@ -44,6 +44,7 @@ public class User {
 
     private LocalDateTime createdAt = LocalDateTime.now();
     private String lastLoginDate;
+    private int usernameChangeCount = 0;
 
     public User() {}
 
@@ -124,4 +125,7 @@ public class User {
 
     public String getLastLoginDate() { return lastLoginDate; }
     public void setLastLoginDate(String lastLoginDate) { this.lastLoginDate = lastLoginDate; }
+
+    public int getUsernameChangeCount() { return usernameChangeCount; }
+    public void setUsernameChangeCount(int usernameChangeCount) { this.usernameChangeCount = usernameChangeCount; }
 }

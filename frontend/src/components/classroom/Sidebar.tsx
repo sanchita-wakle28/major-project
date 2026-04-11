@@ -27,10 +27,10 @@ const Sidebar = () => {
       top: '70px',
       bottom: 0,
       width: '100px',
-      background: 'hsl(var(--sidebar-background) / 0.8)',
+      background: 'color-mix(in srgb, var(--sidebar-background), transparent 20%)',
       backdropFilter: 'blur(16px)',
-      boxShadow: `0 8px 32px hsl(var(--primary) / 0.15)`,
-      borderRight: `1px solid hsl(var(--border) / 0.3)`,
+      boxShadow: `0 8px 32px color-mix(in srgb, var(--primary), transparent 85%)`,
+      borderRight: `1px solid color-mix(in srgb, var(--border), transparent 70%)`,
       padding: '20px 0',
       display: 'flex',
       flexDirection: 'column',
@@ -49,10 +49,10 @@ const Sidebar = () => {
             onClick={() => setCurrentPage(item.page)}
             style={{
               background: isActive 
-                ? 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))'
+                ? 'linear-gradient(135deg, var(--primary), var(--secondary))'
                 : 'transparent',
               border: 'none',
-              color: isActive ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
+              color: isActive ? 'var(--primary-foreground)' : 'var(--muted-foreground)',
               cursor: 'pointer',
               padding: '12px',
               margin: '0 10px',
@@ -66,7 +66,7 @@ const Sidebar = () => {
               fontWeight: isActive ? '600' : '400'
             }}
             onMouseEnter={e => {
-              if (!isActive) e.currentTarget.style.background = 'hsl(var(--accent) / 0.15)';
+              if (!isActive) e.currentTarget.style.background = 'color-mix(in srgb, var(--accent), transparent 85%)';
             }}
             onMouseLeave={e => {
               if (!isActive) e.currentTarget.style.background = 'transparent';
@@ -82,3 +82,4 @@ const Sidebar = () => {
 };
 
 export default Sidebar;
+

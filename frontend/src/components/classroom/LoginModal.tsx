@@ -16,26 +16,26 @@ const LoginModal = () => {
       position: "fixed",
       top: 0, left: 0, right: 0, bottom: 0,
       zIndex: 2000,
-      background: "hsl(var(--background) / 0.8)",
+      background: "color-mix(in srgb, var(--background), transparent 20%)",
       backdropFilter: "blur(8px)",
       display: "flex",
       alignItems: "center",
       justifyContent: "center"
     }}>
       <div style={{
-        background: "hsl(var(--card))",
+        background: "var(--card)",
         borderRadius: "24px",
         padding: "32px",
         width: "90%",
         maxWidth: "600px",
         maxHeight: "85vh",
         overflow: "auto",
-        border: "1px solid hsl(var(--border) / 0.5)",
+        border: "1px solid color-mix(in srgb, var(--border), transparent 50%)",
         boxShadow: "0 20px 50px rgba(0,0,0,0.3)"
       }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
-          <h2 style={{ color: "hsl(var(--foreground))", margin: 0, fontWeight: "800" }}>Login as User</h2>
-          <button onClick={() => setShowLogin(false)} style={{ background: "transparent", border: "none", cursor: "pointer", color: "hsl(var(--foreground))" }}>
+          <h2 style={{ color: "var(--foreground)", margin: 0, fontWeight: "800" }}>Login as User</h2>
+          <button onClick={() => setShowLogin(false)} style={{ background: "transparent", border: "none", cursor: "pointer", color: "var(--foreground)" }}>
             <X size={24} />
           </button>
         </div>
@@ -48,9 +48,9 @@ const LoginModal = () => {
             width: "100%",
             padding: "14px 18px",
             borderRadius: "12px",
-            border: `1px solid hsl(var(--border) / 0.5)`,
-            background: "hsl(var(--background) / 0.5)",
-            color: "hsl(var(--foreground))",
+            border: `1px solid color-mix(in srgb, var(--border), transparent 50%)`,
+            background: "color-mix(in srgb, var(--background), transparent 50%)",
+            color: "var(--foreground)",
             marginBottom: "20px",
             outline: "none",
             fontSize: "15px",
@@ -68,10 +68,10 @@ const LoginModal = () => {
               style={{
                 padding: "16px",
                 borderRadius: "14px",
-                border: "1px solid hsl(var(--border) / 0.3)",
+                border: "1px solid color-mix(in srgb, var(--border), transparent 70%)",
                 cursor: "pointer",
-                background: "hsl(var(--muted) / 0.1)",
-                color: "hsl(var(--foreground))",
+                background: "color-mix(in srgb, var(--muted), transparent 90%)",
+                color: "var(--foreground)",
                 textAlign: "left",
                 display: "flex",
                 alignItems: "center",
@@ -83,13 +83,13 @@ const LoginModal = () => {
                 width: "44px",
                 height: "44px",
                 borderRadius: "50%",
-                background: "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))",
+                background: "linear-gradient(135deg, var(--primary), var(--secondary))",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 fontSize: "20px",
                 fontWeight: "700",
-                color: "hsl(var(--primary-foreground))"
+                color: "var(--primary-foreground)"
               }}>
                 {user.avatar}
               </div>
@@ -106,3 +106,4 @@ const LoginModal = () => {
 };
 
 export default LoginModal;
+

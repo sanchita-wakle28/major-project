@@ -45,12 +45,12 @@ const Scoreboard = () => {
           alignItems: "center",
           gap: "18px",
           background: isDemo 
-            ? "linear-gradient(135deg, hsl(var(--primary) / 0.15), hsl(var(--secondary) / 0.15))"
-            : "hsl(var(--card) / 0.8)",
-          border: `1px solid hsl(var(--border) / 0.3)`,
+            ? "linear-gradient(135deg, color-mix(in srgb, var(--primary), transparent 85%), color-mix(in srgb, var(--secondary), transparent 85%))"
+            : "color-mix(in srgb, var(--card), transparent 20%)",
+          border: `1px solid color-mix(in srgb, var(--border), transparent 70%)`,
           cursor: "pointer",
           textAlign: "left",
-          color: "hsl(var(--foreground))",
+          color: "var(--foreground)",
           transition: "all 0.2s ease",
           width: "100%"
         }}
@@ -68,8 +68,8 @@ const Scoreboard = () => {
           background: index === 0 ? "linear-gradient(135deg, #FFD700, #FFA500)" 
             : index === 1 ? "linear-gradient(135deg, #C0C0C0, #A0A0A0)" 
             : index === 2 ? "linear-gradient(135deg, #CD7F32, #8B4513)" 
-            : "hsl(var(--muted) / 0.5)",
-          color: index < 3 ? "black" : "hsl(var(--foreground))",
+            : "color-mix(in srgb, var(--muted), transparent 50%)",
+          color: index < 3 ? "black" : "var(--foreground)",
           boxShadow: index < 3 ? "0 4px 12px rgba(0,0,0,0.2)" : "none"
         }}>{index + 1}</div>
         
@@ -78,13 +78,13 @@ const Scoreboard = () => {
           width: "52px",
           height: "52px",
           borderRadius: "50%",
-          background: "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))",
+          background: "linear-gradient(135deg, var(--primary), var(--secondary))",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
           fontSize: "22px",
           fontWeight: "800",
-          color: "hsl(var(--primary-foreground))"
+          color: "var(--primary-foreground)"
         }}>{u.avatar || (u.name ? u.name[0] : 'U')}</div>
         
         {/* User Info */}
@@ -103,8 +103,8 @@ const Scoreboard = () => {
                 fontSize: "11px",
                 padding: "2px 8px",
                 borderRadius: "4px",
-                background: "hsl(var(--primary) / 0.2)",
-                color: "hsl(var(--primary))",
+                background: "color-mix(in srgb, var(--primary), transparent 80%)",
+                color: "var(--primary)",
                 fontWeight: "700"
               }}>DEMO</span>
             )}
@@ -112,7 +112,7 @@ const Scoreboard = () => {
           <div style={{ 
             fontSize: "15px", 
             fontWeight: "600",
-            color: "hsl(var(--muted-foreground))"
+            color: "var(--muted-foreground)"
           }}>
             Level {userLevel} • {userXP.toLocaleString()} XP
           </div>
@@ -120,7 +120,7 @@ const Scoreboard = () => {
           <div style={{
             marginTop: "8px",
             height: "6px",
-            background: "hsl(var(--muted) / 0.5)",
+            background: "color-mix(in srgb, var(--muted), transparent 50%)",
             borderRadius: "3px",
             overflow: "hidden"
           }}>
@@ -128,8 +128,8 @@ const Scoreboard = () => {
               width: `${progressPercent}%`,
               height: "100%",
               background: isDemo 
-                ? "linear-gradient(90deg, hsl(var(--primary)), hsl(var(--secondary)))"
-                : "linear-gradient(90deg, hsl(var(--primary)), hsl(var(--secondary)))",
+                ? "linear-gradient(90deg, var(--primary), var(--secondary))"
+                : "linear-gradient(90deg, var(--primary), var(--secondary))",
               borderRadius: "3px",
               transition: "width 0.5s"
             }}></div>
@@ -146,12 +146,12 @@ const Scoreboard = () => {
           <div style={{ 
             fontSize: "14px", 
             fontWeight: "800",
-            color: "hsl(var(--secondary))"
+            color: "var(--secondary)"
           }}>{badgeCount} badges</div>
           <div style={{ 
             fontSize: "13px", 
             fontWeight: "600",
-            color: "hsl(var(--muted-foreground))"
+            color: "var(--muted-foreground)"
           }}>{completedTasksCount} tasks</div>
         </div>
       </button>
@@ -174,7 +174,7 @@ const Scoreboard = () => {
         fontSize: "32px",
         fontWeight: "800",
         margin: 0,
-        background: "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))",
+        background: "linear-gradient(135deg, var(--primary), var(--secondary))",
         WebkitBackgroundClip: "text",
         WebkitTextFillColor: "transparent"
       }}>Scoreboard</h1>
@@ -184,9 +184,9 @@ const Scoreboard = () => {
         <div style={{
           padding: "24px",
           borderRadius: "20px",
-          background: "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))",
-          color: "hsl(var(--primary-foreground))",
-          boxShadow: "0 10px 40px hsl(var(--primary) / 0.3)"
+          background: "linear-gradient(135deg, var(--primary), var(--secondary))",
+          color: "var(--primary-foreground)",
+          boxShadow: "0 10px 40px color-mix(in srgb, var(--primary), transparent 70%)"
         }}>
           <div style={{ fontSize: "14px", opacity: 0.9, marginBottom: "8px", fontWeight: "600" }}>YOUR STATS</div>
           <div style={{ display: "flex", gap: "40px", flexWrap: "wrap", marginBottom: "20px" }}>
@@ -226,7 +226,7 @@ const Scoreboard = () => {
               <div style={{
                 width: `${userProgress.progressPercent}%`,
                 height: "100%",
-                background: "hsl(var(--primary-foreground))",
+                background: "var(--primary-foreground)",
                 borderRadius: "8px",
                 transition: "width 0.5s ease"
               }}></div>
@@ -246,9 +246,9 @@ const Scoreboard = () => {
           style={{
             padding: "14px 20px",
             borderRadius: "12px",
-            border: `1px solid hsl(var(--border) / 0.5)`,
-            background: "hsl(var(--card) / 0.8)",
-            color: "hsl(var(--foreground))",
+            border: `1px solid color-mix(in srgb, var(--border), transparent 50%)`,
+            background: "color-mix(in srgb, var(--card), transparent 20%)",
+            color: "var(--foreground)",
             fontSize: "16px",
             fontWeight: "600",
             cursor: "pointer",
@@ -256,7 +256,7 @@ const Scoreboard = () => {
           }}
         >
           {sortOptions.map(opt => (
-            <option key={opt.value} value={opt.value} style={{ background: "hsl(var(--card))", color: "hsl(var(--foreground))" }}>
+            <option key={opt.value} value={opt.value} style={{ background: "var(--card)", color: "var(--foreground)" }}>
               Sort by {opt.label}
             </option>
           ))}
@@ -286,9 +286,9 @@ const Scoreboard = () => {
             fontWeight: "700",
             fontSize: "15px",
             background: showDemo 
-              ? "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))" 
-               : "hsl(var(--card) / 0.5)",
-            color: showDemo ? "hsl(var(--primary-foreground))" : "hsl(var(--foreground))",
+              ? "linear-gradient(135deg, var(--primary), var(--secondary))" 
+               : "color-mix(in srgb, var(--card), transparent 50%)",
+            color: showDemo ? "var(--primary-foreground)" : "var(--foreground)",
             transition: "all 0.2s"
           }}
         >
@@ -305,9 +305,9 @@ const Scoreboard = () => {
             fontWeight: "700",
             fontSize: "15px",
             background: !showDemo 
-              ? "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))" 
-               : "hsl(var(--card) / 0.5)",
-            color: !showDemo ? "hsl(var(--primary-foreground))" : "hsl(var(--foreground))",
+              ? "linear-gradient(135deg, var(--primary), var(--secondary))" 
+               : "color-mix(in srgb, var(--card), transparent 50%)",
+            color: !showDemo ? "var(--primary-foreground)" : "var(--foreground)",
             transition: "all 0.2s"
           }}
         >
@@ -319,26 +319,26 @@ const Scoreboard = () => {
       <div style={{
         padding: "24px",
         borderRadius: "20px",
-        background: "hsl(var(--card) / 0.8)",
+        background: "color-mix(in srgb, var(--card), transparent 20%)",
         backdropFilter: "blur(12px)",
         boxShadow: "0 10px 40px rgba(0,0,0,0.1)",
-        border: `1px solid hsl(var(--border) / 0.3)`
+        border: `1px solid color-mix(in srgb, var(--border), transparent 70%)`
       }}>
         {/* Always show header */}
           <h2 style={{ 
             margin: "0 0 20px 0",
             fontSize: "22px",
             fontWeight: "800",
-            color: "hsl(var(--foreground))",
+            color: "var(--foreground)",
             position: "relative",
             zIndex: 1,
             lineHeight: 1.2
           }}>
             <span style={{
               display: "inline-block",
-              color: "hsl(var(--foreground))",
+              color: "var(--foreground)",
             paddingBottom: "6px",
-            backgroundImage: "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))",
+            backgroundImage: "linear-gradient(135deg, var(--primary), var(--secondary))",
             backgroundRepeat: "no-repeat",
             backgroundPosition: "0 100%",
             backgroundSize: "100% 4px"
@@ -351,10 +351,10 @@ const Scoreboard = () => {
           <div style={{
             textAlign: "center",
             padding: "60px 40px",
-            color: "hsl(var(--muted-foreground))",
-            background: "hsl(var(--muted) / 0.05)",
+            color: "var(--muted-foreground)",
+            background: "color-mix(in srgb, var(--muted), transparent 95%)",
             borderRadius: "16px",
-            border: `1px dashed hsl(var(--border) / 0.3)`
+            border: `1px dashed color-mix(in srgb, var(--border), transparent 70%)`
           }}>
             <div style={{ fontSize: "48px", marginBottom: "16px" }}>🏆</div>
             <div style={{ fontSize: "18px", fontWeight: "600", marginBottom: "8px" }}>
@@ -386,3 +386,4 @@ const Scoreboard = () => {
 };
 
 export default Scoreboard;
+

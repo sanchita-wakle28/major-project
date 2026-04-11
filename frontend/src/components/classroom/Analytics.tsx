@@ -12,10 +12,10 @@ const Analytics = () => {
     <div style={{
       padding: "30px",
       borderRadius: "24px",
-      background: "hsl(var(--card) / 0.8)",
-      color: "hsl(var(--foreground))",
+      background: "color-mix(in srgb, var(--card), transparent 20%)",
+      color: "var(--foreground)",
       boxShadow: "0 20px 60px rgba(0,0,0,0.15)",
-      border: "1px solid hsl(var(--border) / 0.5)",
+      border: "1px solid color-mix(in srgb, var(--border), transparent 50%)",
       backdropFilter: "blur(12px)"
     }}>
       <h2 style={{ marginBottom: "30px" }}>Analytics</h2>
@@ -29,7 +29,7 @@ const Analytics = () => {
                 <div style={{
                   width: "100%",
                   height: `${(d.hours / maxDaily) * 100}%`,
-                  background: "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))",
+                  background: "linear-gradient(135deg, var(--primary), var(--secondary))",
                   borderRadius: "8px 8px 0 0",
                   minHeight: "20px",
                   display: "flex",
@@ -37,9 +37,9 @@ const Analytics = () => {
                   justifyContent: "center",
                   paddingBottom: "5px"
                 }}>
-                  <span style={{ fontSize: "10px", color: "hsl(var(--primary-foreground))", fontWeight: "800" }}>{d.hours.toFixed(1)}h</span>
+                  <span style={{ fontSize: "10px", color: "var(--primary-foreground)", fontWeight: "800" }}>{d.hours.toFixed(1)}h</span>
                 </div>
-                <span style={{ fontSize: "12px", color: "hsl(var(--muted-foreground))", fontWeight: "700" }}>{d.day}</span>
+                <span style={{ fontSize: "12px", color: "var(--muted-foreground)", fontWeight: "700" }}>{d.day}</span>
               </div>
             ))}
           </div>
@@ -53,7 +53,7 @@ const Analytics = () => {
                 <div style={{
                   width: "100%",
                   height: `${(w.hours / maxWeekly) * 100}%`,
-                  background: "linear-gradient(135deg, hsl(var(--secondary)), hsl(var(--primary)))",
+                  background: "linear-gradient(135deg, var(--secondary), var(--primary))",
                   borderRadius: "8px 8px 0 0",
                   minHeight: "20px",
                   display: "flex",
@@ -61,9 +61,9 @@ const Analytics = () => {
                   justifyContent: "center",
                   paddingBottom: "5px"
                 }}>
-                  <span style={{ fontSize: "10px", color: "hsl(var(--primary-foreground))", fontWeight: "800" }}>{w.hours.toFixed(0)}h</span>
+                  <span style={{ fontSize: "10px", color: "var(--primary-foreground)", fontWeight: "800" }}>{w.hours.toFixed(0)}h</span>
                 </div>
-                <span style={{ fontSize: "12px", color: "hsl(var(--muted-foreground))", fontWeight: "700" }}>{w.week}</span>
+                <span style={{ fontSize: "12px", color: "var(--muted-foreground)", fontWeight: "700" }}>{w.week}</span>
               </div>
             ))}
           </div>
@@ -74,3 +74,4 @@ const Analytics = () => {
 };
 
 export default Analytics;
+
